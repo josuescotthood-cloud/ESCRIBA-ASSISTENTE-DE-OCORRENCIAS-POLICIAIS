@@ -2,11 +2,11 @@
 <html lang="pt-BR"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AOP - ASSISTENTE DE OCORRÊNCIAS POLICIAIS</title>
+  <title>ESCRIBA - ASSISTENTE DE OCORRÊNCIAS POLICIAIS</title>
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AOP">
+  <meta name="apple-mobile-web-app-title" content="ESCRIBA">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
@@ -25,7 +25,7 @@
       --cor-sucesso-fundo: #f0fdf4;
       --cor-aviso: #b45309;
       --cor-aviso-fundo: #fffbeb;
-      --altura-header: 86px;
+      --altura-header: 138px;
     }
 
     * {
@@ -68,18 +68,21 @@
     .aop-header-brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 18px;
+      flex: 1;
+      min-width: 0;
     }
 
     .aop-logo-box {
-      width: 56px;
-      height: 56px;
+      width: 112px;
+      height: 112px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #000000;
       border-radius: 6px;
-      padding: 4px;
+      padding: 6px;
       flex-shrink: 0;
     }
 
@@ -91,42 +94,73 @@
     }
 
     .aop-logo-fallback {
-      width: 44px;
-      height: 44px;
+      width: 88px;
+      height: 88px;
       display: block;
     }
 
-    .aop-title-row {
+    .aop-title-group {
+      flex: 1;
+      min-width: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      justify-content: center;
+      text-align: center;
     }
 
     .aop-flag-rs {
-      width: 34px;
-      height: 22px;
-      border-radius: 3px;
+      width: 68px;
+      height: 44px;
+      border-radius: 4px;
       border: 1px solid rgba(255, 255, 255, 0.45);
       flex-shrink: 0;
       display: block;
     }
 
     .aop-title-group h1 {
-      font-size: 1.16rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+      font-size: clamp(1.3rem, 2.2vw, 1.78rem);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      line-height: 1.2;
       color: #ffffff;
       text-transform: uppercase;
+      text-align: center;
     }
 
-    .aop-title-group p {
-      font-size: 0.86rem;
+    .aop-title-group p,
+    .aop-subtitle-app {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: clamp(0.92rem, 1.3vw, 1.14rem);
       font-weight: 600;
-      color: #ffffff;
-      letter-spacing: 0.5px;
+      color: #f8fafc;
+      letter-spacing: 0.6px;
+      line-height: 1.25;
       text-transform: uppercase;
-      margin-top: 2px;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .escriba-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #c59b27 0%, #eab308 100%);
+      color: #000000;
+      font-weight: 900;
+      font-size: clamp(1rem, 1.48vw, 1.26rem);
+      letter-spacing: 1.6px;
+      padding: 2px 11px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      line-height: 1.2;
+    }
+
+    .escriba-sub {
+      color: #f8fafc;
+      font-weight: 600;
     }
 
     .aop-header-actions {
@@ -159,49 +193,65 @@
     .tabs-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 20px;
     }
 
     .tab-btn {
-      background-color: #ffffff;
-      border: 2px solid var(--cor-borda);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1.5px solid #94a3b8;
+      border-top: 3px solid #64748b;
       border-radius: 8px;
-      padding: 12px 10px;
+      padding: 11px 12px;
       text-align: left;
       cursor: pointer;
       transition: all 0.2s ease;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      color: #111827;
+      gap: 6px;
+      color: #0f172a;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
     }
 
     .tab-btn:hover {
-      border-color: #475569;
+      border-color: var(--cor-destaque);
+      border-top-color: var(--cor-destaque);
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
     }
 
     .tab-btn .tab-step {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
-      color: #475569;
+      color: #334155;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(100, 116, 139, 0.28);
+      display: block;
+      width: 100%;
     }
 
     .tab-btn .tab-label {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #0f172a;
     }
 
     .tab-btn.active {
-      background-color: #000000;
-      border-color: var(--cor-destaque);
+      background: #000000;
+      border: 2px solid var(--cor-destaque);
+      border-top: 4px solid var(--cor-destaque);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transform: none;
     }
 
     .tab-btn.active .tab-step {
       color: #facc15;
+      border-bottom-color: rgba(250, 204, 21, 0.35);
     }
 
     .tab-btn.active .tab-label {
@@ -247,22 +297,20 @@
     }
 
     .triagem-acoes-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      align-items: end;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
     .btn-anexar-label {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
+      gap: 5px;
+      padding: 7px 12px;
       border-radius: 6px;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 600;
       background-color: #e2e8f0;
       color: #1e293b;
@@ -306,31 +354,33 @@
       color: var(--cor-texto);
     }
 
-    /* Títulos dos campos em aspecto de botão: fundo preto, dourado e letras brancas */
+    /* Títulos dos campos: fundo preto translúcido, borda dourada suave e letras brancas */
     #aopForm .form-group label,
     #aopForm .field-toolbar label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       align-self: flex-start;
-      background-color: #000000;
+      background-color: rgba(17, 24, 39, 0.72);
       color: #ffffff;
-      border: 1.5px solid var(--cor-destaque);
-      border-left: 5px solid var(--cor-destaque);
+      border: 1px solid rgba(197, 155, 39, 0.65);
+      border-left: 4px solid var(--cor-destaque);
       border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
+      padding: 5px 11px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      backdrop-filter: blur(2px);
     }
 
     #aopForm .checkbox-row label {
-      background-color: #000000;
+      background-color: rgba(17, 24, 39, 0.72);
       color: #ffffff;
-      border: 1px solid var(--cor-destaque);
+      border: 1px solid rgba(197, 155, 39, 0.6);
       border-radius: 6px;
       padding: 5px 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
+      backdrop-filter: blur(2px);
     }
 
     .required-mark {
@@ -365,10 +415,16 @@
       min-height: 110px;
     }
 
+    #aopForm p,
+    #aopForm textarea,
+    #aopForm .alert-box,
+    #aopForm .list-item,
+    #aopForm .checkbox-row label,
     #relatorioEquipe,
     #historicoOcorrencia,
     #termoDeclaracao,
     .textarea-justificado,
+    #documentoFinal,
     #documentoFinal p,
     #documentoFinal div {
       text-align: justify;
@@ -675,45 +731,53 @@
       .aop-header-brand {
         width: 100%;
         align-items: center;
+        justify-content: space-between;
         gap: 10px;
       }
 
       .aop-logo-box {
-        width: 46px;
-        height: 46px;
-        padding: 3px;
+        width: 92px;
+        height: 92px;
+        padding: 4px;
       }
 
       .aop-logo-fallback {
-        width: 36px;
-        height: 36px;
+        width: 72px;
+        height: 72px;
       }
 
       .aop-title-group {
         flex: 1;
         min-width: 0;
-      }
-
-      .aop-title-row {
-        flex-wrap: nowrap;
-        justify-content: space-between;
+        text-align: center;
         align-items: center;
-        gap: 8px;
       }
 
       .aop-title-group h1 {
-        font-size: 0.94rem;
-        line-height: 1.2;
+        font-size: 0.98rem;
+        line-height: 1.22;
+        letter-spacing: 0.4px;
+        text-align: center;
       }
 
-      .aop-title-group p {
-        font-size: 0.72rem;
-        margin-top: 3px;
+      .aop-title-group p,
+      .aop-subtitle-app {
+        font-size: 0.76rem;
+        line-height: 1.25;
+        margin-top: 4px;
+        gap: 5px;
+        text-align: center;
+      }
+
+      .escriba-badge {
+        font-size: 0.82rem;
+        padding: 2px 7px;
+        letter-spacing: 1px;
       }
 
       .aop-flag-rs {
-        width: 30px;
-        height: 20px;
+        width: 60px;
+        height: 40px;
         flex-shrink: 0;
       }
 
@@ -797,6 +861,115 @@
       }
     }
 
+
+    /* Modo Noturno (Visualização Noturna) */
+    body.dark-mode {
+      --cor-fundo: #0b1120;
+      --cor-superficie: #111827;
+      --cor-borda: #334155;
+      --cor-texto: #f1f5f9;
+      --cor-texto-suave: #cbd5e1;
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+
+    body.dark-mode .tab-btn {
+      background: linear-gradient(180deg, #1e293b 0%, #172033 100%);
+      color: #e2e8f0;
+      border: 1.5px solid #475569;
+      border-top: 3px solid #64748b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    body.dark-mode .tab-btn:hover {
+      border-color: var(--cor-destaque);
+      border-top-color: var(--cor-destaque);
+      background: #263449;
+    }
+
+    body.dark-mode .tab-btn .tab-step {
+      color: #cbd5e1;
+      border-bottom-color: rgba(148, 163, 184, 0.25);
+    }
+
+    body.dark-mode .tab-btn .tab-label {
+      color: #f1f5f9;
+    }
+
+    body.dark-mode .tab-btn.active {
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid var(--cor-destaque);
+      border-top: 4px solid var(--cor-destaque);
+    }
+
+    body.dark-mode .tab-btn.active .tab-step {
+      color: #facc15;
+      border-bottom-color: rgba(250, 204, 21, 0.35);
+    }
+
+    body.dark-mode .tab-panel {
+      background-color: #111827;
+      border-color: #334155;
+    }
+
+    body.dark-mode .panel-header h2,
+    body.dark-mode .section-box h3,
+    body.dark-mode .flagrante-box h3 {
+      color: #f8fafc;
+    }
+
+    body.dark-mode .section-box {
+      background-color: #1e293b;
+      border-color: #334155;
+    }
+
+    body.dark-mode .section-box.triagem-destaque {
+      background-color: #172033;
+      border-color: rgba(197, 155, 39, 0.7);
+    }
+
+    body.dark-mode .flagrante-box {
+      background-color: #1c1917;
+      border-color: var(--cor-destaque);
+    }
+
+    body.dark-mode input[type="text"],
+    body.dark-mode input[type="datetime-local"],
+    body.dark-mode input[type="tel"],
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    body.dark-mode .list-item,
+    body.dark-mode .print-document {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+
+    body.dark-mode .btn-secondary,
+    body.dark-mode .btn-anexar-label {
+      background-color: #334155;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    body.dark-mode .btn-secondary:hover,
+    body.dark-mode .btn-anexar-label:hover {
+      background-color: #475569;
+    }
+
+    body.dark-mode #aopForm .form-group label,
+    body.dark-mode #aopForm .field-toolbar label,
+    body.dark-mode #aopForm .checkbox-row label {
+      background-color: rgba(0, 0, 0, 0.45);
+      border-color: rgba(197, 155, 39, 0.6);
+    }
+
     /* Regras de Impressão / PDF Oficial (@media print) */
     @media print {
       @page {
@@ -804,9 +977,10 @@
         margin: 15mm;
       }
 
-      body {
-        background: #ffffff;
-        color: #000000;
+      body,
+      body.dark-mode {
+        background: #ffffff !important;
+        color: #000000 !important;
         padding-top: 0;
         padding-bottom: 0;
         font-size: 11pt;
@@ -823,8 +997,16 @@
       }
 
       .aop-title-group h1,
-      .aop-title-group p {
+      .aop-title-group p,
+      .escriba-sub {
         color: #000000;
+      }
+
+      .escriba-badge {
+        background: #f3f4f6;
+        color: #000000;
+        border: 1px solid #000000;
+        box-shadow: none;
       }
 
       .aop-logo-box {
@@ -889,24 +1071,23 @@
         <svg id="logoFallback" class="aop-logo-fallback" viewBox="0 0 64 64" aria-label="Brasão Institucional Fallback" role="img" style="display: none;">
           <path d="M32 4 L56 14 V32 C56 46 44 56 32 60 C20 56 8 46 8 32 V14 Z" fill="#000000" stroke="#c59b27" stroke-width="3"></path>
           <path d="M32 14 L46 20 V31 C46 40 39 47 32 50 C25 47 18 40 18 31 V20 Z" fill="none" stroke="#ffffff" stroke-width="2"></path>
-          <text x="32" y="36" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" font-family="sans-serif">AOP</text>
+          <text x="32" y="35" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold" font-family="sans-serif">ESCRIBA</text>
         </svg>
       </div>
       <div class="aop-title-group">
-        <div class="aop-title-row">
-          <h1>AOP - ASSISTENTE DE OCORRÊNCIAS POLICIAIS</h1>
-          <svg class="aop-flag-rs" viewBox="0 0 90 60" role="img" aria-label="Bandeira do Rio Grande do Sul" title="Rio Grande do Sul">
-            <rect width="90" height="60" fill="#d92525"></rect>
-            <polygon points="0,0 60,0 0,40" fill="#15803d"></polygon>
-            <polygon points="90,60 30,60 90,20" fill="#facc15"></polygon>
-            <ellipse cx="45" cy="30" rx="10" ry="12" fill="#ffffff" stroke="#111827" stroke-width="1.2"></ellipse>
-            <circle cx="45" cy="30" r="5" fill="#15803d"></circle>
-          </svg>
-        </div>
-        <p>POLÍCIA CIVIL - RIO GRANDE DO SUL</p>
+        <h1>POLÍCIA CIVIL - RIO GRANDE DO SUL</h1>
+        <p class="aop-subtitle-app"><span class="escriba-badge">ESCRIBA</span> <span class="escriba-sub">Assistente de Ocorrências Policiais</span></p>
       </div>
+      <svg class="aop-flag-rs" viewBox="0 0 90 60" role="img" aria-label="Bandeira do Rio Grande do Sul" title="Rio Grande do Sul">
+        <rect width="90" height="60" fill="#d92525"></rect>
+        <polygon points="0,0 60,0 0,40" fill="#15803d"></polygon>
+        <polygon points="90,60 30,60 90,20" fill="#facc15"></polygon>
+        <ellipse cx="45" cy="30" rx="10" ry="12" fill="#ffffff" stroke="#111827" stroke-width="1.2"></ellipse>
+        <circle cx="45" cy="30" r="5" fill="#15803d"></circle>
+      </svg>
     </div>
     <div class="aop-header-actions no-print">
+      <button type="button" id="btnModoNoturno" class="btn btn-sm" style="background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px; padding: 6px 12px; font-size: 0.8rem;" title="Alternar entre tema claro e visualização noturna">🌙 Modo Noturno</button>
       <button type="button" id="btnSalvarAtendimentoHeader" class="btn btn-save-header">Salvar Atendimento</button>
       <div id="statusPersistencia" class="aop-status-persistencia">
         Rascunho local: aguardando dados
@@ -919,19 +1100,19 @@
     <nav class="tabs-nav no-print" aria-label="Etapas da Ocorrência">
       <button type="button" class="tab-btn active" data-tab="1" aria-selected="true">
         <span class="tab-step">Etapa 1 de 4</span>
-        <span class="tab-label">Triagem, Origem e Local</span>
+        <span class="tab-label">Triagem • Origem • Local</span>
       </button>
       <button type="button" class="tab-btn" data-tab="2" aria-selected="false">
         <span class="tab-step">Etapa 2 de 4</span>
-        <span class="tab-label">Partes, Veículos e Custódia</span>
+        <span class="tab-label">Partes • Veículos • Custódia</span>
       </button>
       <button type="button" class="tab-btn" data-tab="3" aria-selected="false">
         <span class="tab-step">Etapa 3 de 4</span>
-        <span class="tab-label">Checklist, Relatos e Fotos</span>
+        <span class="tab-label">Checklist • Relatos • Fotos</span>
       </button>
       <button type="button" class="tab-btn" data-tab="4" aria-selected="false">
         <span class="tab-step">Etapa 4 de 4</span>
-        <span class="tab-label">Salvar, Exportar e PDF</span>
+        <span class="tab-label">Salvar • Exportar • PDF</span>
       </button>
     </nav>
 
@@ -948,22 +1129,21 @@
           <h3>Área de Triagem Inicial (Ponto de Partida Rápido — WhatsApp / Relatos PM / Documentos)</h3>
           <div class="form-group">
             <div class="field-toolbar">
-              <label for="triagemTexto">Cole aqui mensagens de WhatsApp, relatos de policiais ou textos extraídos para indexação automática</label>
-              <button type="button" id="btnLimparTriagemTexto" class="btn btn-secondary btn-sm">Limpar Texto</button>
+              <label for="triagemTexto">Cole ou dite aqui mensagens de WhatsApp, relatos de policiais ou textos para indexação automática</label>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" id="btnVozTriagem" class="btn btn-voice">🎙️ Ditar por Voz</button>
+                <button type="button" id="btnLimparTriagemTexto" class="btn btn-secondary btn-sm">Limpar Texto</button>
+              </div>
             </div>
             <textarea id="triagemTexto" rows="4" placeholder="Cole aqui o relato (BA, VTR, policiais, vítimas, suspeitos, veículos/placas, coordenadas, lacre, dinâmica...) para preencher os campos automaticamente..."></textarea>
           </div>
           <div class="form-group" style="margin-bottom: 8px;">
-            <label for="triagemAnexo">Anexar foto de documento (RG/CNH/Print) ou arquivo (.pdf/.docx/.txt) e Indexar</label>
+            <label for="triagemAnexo">Leitura individual de documento (RG/CNH/PDF/DOCX/TXT) ou indexação do texto colado</label>
           </div>
           <div class="triagem-acoes-grid">
-            <div>
-              <label for="triagemAnexo" class="btn-anexar-label" title="Anexar foto de documento ou arquivo">📎 Anexar Foto / Doc</label>
-              <input type="file" id="triagemAnexo" accept="image/*,.pdf,.docx,.txt,.csv,.json,.md,.log" multiple="" style="display: none;">
-            </div>
-            <div>
-              <button type="button" id="btnProcessarTriagem" class="btn btn-primary" style="width: 100%; min-height: 44px;">⚡ Indexar nos Campos</button>
-            </div>
+            <label for="triagemAnexo" class="btn-anexar-label" title="Ler documento ou foto individualmente">📎 Anexar Documento</label>
+            <input type="file" id="triagemAnexo" accept="image/*,.pdf,.docx,.txt,.csv,.json,.md,.log" multiple="" style="display: none;">
+            <button type="button" id="btnProcessarTriagem" class="btn btn-primary btn-sm" title="Indexar apenas o texto da área de colagem">⚡ Indexar Texto Colado</button>
           </div>
           <div id="triagemPreview" class="list-container"></div>
         </div>
@@ -1341,6 +1521,7 @@ Escrivão - Carlos Lima"></textarea>
             <div class="field-toolbar">
               <label for="depoimentoCondutor">Depoimento do Condutor</label>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" id="btnReplicarHistCondutor" class="btn btn-secondary btn-sm" title="Puxar do Histórico da Ocorrência com abertura contextualizada">Replicar do Histórico</button>
                 <button type="button" id="btnVozCondutor" class="btn btn-voice">Ditado por Voz</button>
                 <button type="button" id="btnEditarCondutor" class="btn btn-secondary btn-sm">Editar</button>
                 <button type="button" id="btnLimparCondutor" class="btn btn-secondary btn-sm">Limpar</button>
@@ -1348,7 +1529,7 @@ Escrivão - Carlos Lima"></textarea>
                 <button type="button" id="btnCopiarCondutor" class="btn btn-copy">Copiar</button>
               </div>
             </div>
-            <textarea id="depoimentoCondutor" class="textarea-justificado" rows="5" placeholder="Digite, cole ou dite por voz o depoimento do condutor..."></textarea>
+            <textarea id="depoimentoCondutor" class="textarea-justificado" rows="5" placeholder="Digite, cole, dite por voz ou replique do Histórico..."></textarea>
           </div>
 
           <div class="form-group">
@@ -1356,6 +1537,7 @@ Escrivão - Carlos Lima"></textarea>
               <label for="depoimentoTestemunha1">Depoimento da Testemunha 1</label>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button type="button" id="btnReaplicarT1" class="btn btn-secondary btn-sm">Reaplicar do Condutor</button>
+                <button type="button" id="btnReplicarHistT1" class="btn btn-secondary btn-sm" title="Puxar do Histórico com variação para a Testemunha 1">Replicar do Histórico</button>
                 <button type="button" id="btnVozT1" class="btn btn-voice">Ditado por Voz</button>
                 <button type="button" id="btnEditarT1" class="btn btn-secondary btn-sm">Editar</button>
                 <button type="button" id="btnLimparT1" class="btn btn-secondary btn-sm">Limpar</button>
@@ -1363,7 +1545,7 @@ Escrivão - Carlos Lima"></textarea>
                 <button type="button" id="btnCopiarT1" class="btn btn-copy">Copiar</button>
               </div>
             </div>
-            <textarea id="depoimentoTestemunha1" class="textarea-justificado" rows="5" placeholder="Copiado automaticamente do Condutor com leve variação (editável)..."></textarea>
+            <textarea id="depoimentoTestemunha1" class="textarea-justificado" rows="5" placeholder="Copiado do Condutor ou do Histórico com contextualização (editável)..."></textarea>
           </div>
 
           <div class="form-group">
@@ -1371,6 +1553,7 @@ Escrivão - Carlos Lima"></textarea>
               <label for="depoimentoTestemunha2">Depoimento da Testemunha 2</label>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button type="button" id="btnReaplicarT2" class="btn btn-secondary btn-sm">Reaplicar do Condutor</button>
+                <button type="button" id="btnReplicarHistT2" class="btn btn-secondary btn-sm" title="Puxar do Histórico com variação para a Testemunha 2">Replicar do Histórico</button>
                 <button type="button" id="btnVozT2" class="btn btn-voice">Ditado por Voz</button>
                 <button type="button" id="btnEditarT2" class="btn btn-secondary btn-sm">Editar</button>
                 <button type="button" id="btnLimparT2" class="btn btn-secondary btn-sm">Limpar</button>
@@ -1378,7 +1561,7 @@ Escrivão - Carlos Lima"></textarea>
                 <button type="button" id="btnCopiarT2" class="btn btn-copy">Copiar</button>
               </div>
             </div>
-            <textarea id="depoimentoTestemunha2" class="textarea-justificado" rows="5" placeholder="Copiado automaticamente do Condutor com leve variação (editável)..."></textarea>
+            <textarea id="depoimentoTestemunha2" class="textarea-justificado" rows="5" placeholder="Copiado do Condutor ou do Histórico com contextualização (editável)..."></textarea>
           </div>
         </div>
 
@@ -1536,6 +1719,7 @@ Escrivão - Carlos Lima"></textarea>
       const btnEscolher = document.getElementById("btnEscolherLogo");
       const btnRemover = document.getElementById("btnRemoverLogo");
       const btnBaixarHtml = document.getElementById("btnBaixarHtmlComLogo");
+      const btnBaixarIcones = document.getElementById("btnBaixarIconesApp");
       let logoAtualSrc = "";
 
       function aplicarLogo(src, ehCustom) {
@@ -1546,6 +1730,7 @@ Escrivão - Carlos Lima"></textarea>
             fallback.style.display = "none";
             if (btnRemover) btnRemover.classList.toggle("hidden", !ehCustom);
             if (btnBaixarHtml) btnBaixarHtml.classList.toggle("hidden", !ehCustom);
+            if (btnBaixarIcones) btnBaixarIcones.classList.toggle("hidden", !ehCustom);
           };
           img.onerror = function () {
             logoAtualSrc = "";
@@ -1553,6 +1738,7 @@ Escrivão - Carlos Lima"></textarea>
             fallback.style.display = "block";
             if (btnRemover) btnRemover.classList.add("hidden");
             if (btnBaixarHtml) btnBaixarHtml.classList.add("hidden");
+            if (btnBaixarIcones) btnBaixarIcones.classList.add("hidden");
           };
           img.src = src;
         } else {
@@ -1561,6 +1747,7 @@ Escrivão - Carlos Lima"></textarea>
           fallback.style.display = "block";
           if (btnRemover) btnRemover.classList.add("hidden");
           if (btnBaixarHtml) btnBaixarHtml.classList.add("hidden");
+            if (btnBaixarIcones) btnBaixarIcones.classList.add("hidden");
         }
       }
 
@@ -1571,6 +1758,7 @@ Escrivão - Carlos Lima"></textarea>
           if (btnEscolher) btnEscolher.classList.add("hidden");
           if (btnRemover) btnRemover.classList.add("hidden");
           if (btnBaixarHtml) btnBaixarHtml.classList.add("hidden");
+            if (btnBaixarIcones) btnBaixarIcones.classList.add("hidden");
           if (logoBox) {
             logoBox.style.cursor = "default";
             logoBox.removeAttribute("title");
@@ -1627,13 +1815,14 @@ Escrivão - Carlos Lima"></textarea>
             .replace(/<button[^>]*id=["']btnEscolherLogo["'][^>]*>[\s\S]*?<\/button>\s*/gi, "")
             .replace(/<button[^>]*id=["']btnRemoverLogo["'][^>]*>[\s\S]*?<\/button>\s*/gi, "")
             .replace(/<button[^>]*id=["']btnBaixarHtmlComLogo["'][^>]*>[\s\S]*?<\/button>\s*/gi, "")
+            .replace(/<button[^>]*id=["']btnBaixarIconesApp["'][^>]*>[\s\S]*?<\/button>\s*/gi, "")
             .replace(/\s*title=["']Clique para escolher\/alterar a logo["']/gi, "")
             .replace(/\s*style=["']cursor:\s*pointer;?["']/gi, "");
           const blob = new Blob([htmlComLogo], { type: "text/html;charset=utf-8" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = "aop_assistente_com_logo.html";
+          a.download = "escriba_assistente_com_logo.html";
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -1641,6 +1830,58 @@ Escrivão - Carlos Lima"></textarea>
           const txtOrig = btnBaixarHtml.textContent;
           btnBaixarHtml.textContent = "✓ HTML Baixado!";
           setTimeout(function () { btnBaixarHtml.textContent = txtOrig; }, 2200);
+        });
+      }
+
+      if (btnBaixarIcones) {
+        function gerarEBaixarIcone(imgSrc, tamanho, nomeArquivo) {
+          return new Promise(function (resolve) {
+            const im = new Image();
+            im.onload = function () {
+              const canvas = document.createElement("canvas");
+              canvas.width = tamanho;
+              canvas.height = tamanho;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#000000";
+              ctx.fillRect(0, 0, tamanho, tamanho);
+              const margem = Math.round(tamanho * 0.08);
+              const area = tamanho - margem * 2;
+              const esc = Math.min(area / (im.width || 1), area / (im.height || 1));
+              const dw = Math.round((im.width || area) * esc);
+              const dh = Math.round((im.height || area) * esc);
+              const dx = Math.round((tamanho - dw) / 2);
+              const dy = Math.round((tamanho - dh) / 2);
+              ctx.drawImage(im, dx, dy, dw, dh);
+              canvas.toBlob(function (blob) {
+                if (!blob) { resolve(false); return; }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = nomeArquivo;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+                resolve(true);
+              }, "image/png");
+            };
+            im.onerror = function () { resolve(false); };
+            im.src = imgSrc;
+          });
+        }
+
+        btnBaixarIcones.addEventListener("click", async function () {
+          if (!logoAtualSrc || !logoAtualSrc.startsWith("data:image/")) {
+            window.alert("Escolha uma imagem de logo primeiro antes de baixar os ícones.");
+            return;
+          }
+          await gerarEBaixarIcone(logoAtualSrc, 192, "icon-192.png");
+          setTimeout(async function () {
+            await gerarEBaixarIcone(logoAtualSrc, 512, "icon-512.png");
+          }, 450);
+          const txtOrig = btnBaixarIcones.textContent;
+          btnBaixarIcones.textContent = "✓ Ícones Baixados!";
+          setTimeout(function () { btnBaixarIcones.textContent = txtOrig; }, 2500);
         });
       }
 
@@ -1688,6 +1929,25 @@ Escrivão - Carlos Lima"></textarea>
       }
 
       carregarLogoAtual();
+    })();
+
+
+    (function inicializarModoNoturno() {
+      const DARK_KEY = "aop_tema_noturno_v1";
+      const btn = document.getElementById("btnModoNoturno");
+      if (!btn) return;
+      function aplicarTema(ativo) {
+        document.body.classList.toggle("dark-mode", !!ativo);
+        btn.textContent = ativo ? "☀️ Modo Claro" : "🌙 Modo Noturno";
+      }
+      let salvo = false;
+      try { salvo = localStorage.getItem(DARK_KEY) === "1"; } catch (e) {}
+      aplicarTema(salvo);
+      btn.addEventListener("click", function () {
+        const novo = !document.body.classList.contains("dark-mode");
+        aplicarTema(novo);
+        try { localStorage.setItem(DARK_KEY, novo ? "1" : "0"); } catch (e) {}
+      });
     })();
 
     (function () {
@@ -3419,11 +3679,43 @@ Escrivão - Carlos Lima"></textarea>
       configurarControlesTexto(el.depoimentoTestemunha1, "btnVozT1", "btnEditarT1", "btnLimparT1", "btnExcluirT1", "btnCopiarT1", false);
       configurarControlesTexto(el.depoimentoTestemunha2, "btnVozT2", "btnEditarT2", "btnLimparT2", "btnExcluirT2", "btnCopiarT2", false);
 
-      // Replicação com variação do Condutor para Testemunhas 1 e 2
-      function gerarVariacaoDepoimento(base, num) {
-        let t = (base || "").trim();
+      // Replicação contextualizada (Condutor <-> Testemunha 1 <-> Testemunha 2 e Histórico)
+      function limparAberturaDepoimento(texto) {
+        return (texto || "")
+          .trim()
+          .replace(/^(?:O\(A\)\s+condutor\(a\)|A\s+testemunha\s+[^,\.]+|Corroborando[^,]+,|Em\s+consonância[^,]+,|Confirma\s+que\s+atuava[^,]+,)[^,]*?(?:ocasião em que|oportunidade em que|momento em que|declara que|confirma que)\s*/i, "")
+          .trim();
+      }
+
+      function ajustarInicioCorpo(texto) {
+        const t = (texto || "").trim();
         if (!t) return "";
-        const mapa = num === 1 ? [
+        if (/^(?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}|Sr\.|Sra\.|Dr\.|Dra\.)/.test(t)) return t;
+        return t.charAt(0).toLowerCase() + t.slice(1);
+      }
+
+      function formatarListaNomes(nomes) {
+        const limpos = nomes.map(function (n) { return (n || "").trim(); }).filter(Boolean);
+        if (limpos.length === 0) return "";
+        if (limpos.length === 1) return limpos[0];
+        return limpos.slice(0, -1).join(", ") + " e " + limpos[limpos.length - 1];
+      }
+
+      function gerarVariacaoDepoimento(base, num, origemHistorico) {
+        const bruto = (base || "").trim();
+        if (!bruto) return "";
+        let t = limparAberturaDepoimento(bruto) || bruto;
+
+        const condNome = el.condutorNome ? el.condutorNome.value.trim() : "";
+        const t1Nome = el.testemunha1Nome ? el.testemunha1Nome.value.trim() : "";
+        const t2Nome = el.testemunha2Nome ? el.testemunha2Nome.value.trim() : "";
+
+        const mapa = num === 0 ? [
+          [/\bna data dos fatos\b/gi, "na ocasião dos fatos"],
+          [/\brelata que\b/gi, "informa que"],
+          [/\bvisualizou\b/gi, "constatou"],
+          [/\bo conduzido\b/gi, "o preso em flagrante"]
+        ] : (num === 1 ? [
           [/\bna data dos fatos\b/gi, "na ocasião mencionada"],
           [/\brelata que\b/gi, "confirma que"],
           [/\binforma que\b/gi, "esclarece que"],
@@ -3431,31 +3723,68 @@ Escrivão - Carlos Lima"></textarea>
           [/\bobservou\b/gi, "notou"],
           [/\ba equipe\b/gi, "a guarnição"],
           [/\bo conduzido\b/gi, "o abordado"],
-          [/\bem seguida\b/gi, "ato contínuo"]
+          [/\bem seguida\b/gi, "ato contínuo"],
+          [/\bencaminhou\b/gi, "conduziu"]
         ] : [
           [/\bna data dos fatos\b/gi, "no momento da ocorrência"],
           [/\brelata que\b/gi, "ratifica que"],
           [/\binforma que\b/gi, "afirma que"],
           [/\bvisualizou\b/gi, "constatou"],
           [/\bobservou\b/gi, "verificou"],
-          [/\ba equipe\b/gi, "os policiais militares em serviço"],
+          [/\ba equipe\b/gi, "os policiais em serviço"],
           [/\bo conduzido\b/gi, "o suspeito"],
-          [/\bem seguida\b/gi, "logo após"]
-        ];
+          [/\bem seguida\b/gi, "logo após"],
+          [/\bencaminhou\b/gi, "apresentou"]
+        ]);
+
         mapa.forEach(function (par) { t = t.replace(par[0], par[1]); });
-        if (t === base.trim()) {
-          const pref = num === 1
-            ? "Corroborando o relato inicial, declara que "
-            : "Em consonância com os fatos presenciados, confirma que ";
-          t = pref + t.charAt(0).toLowerCase() + t.slice(1);
+
+        let abertura = "";
+        if (num === 0) {
+          const colegas = formatarListaNomes([t1Nome, t2Nome]);
+          if (condNome && colegas) {
+            abertura = "O(A) condutor(a) " + condNome + " relata que estava em serviço acompanhado(a) de " + colegas + ", ocasião em que ";
+          } else if (colegas) {
+            abertura = "O(A) condutor(a) informa que atuava em conjunto com " + colegas + ", oportunidade em que ";
+          } else if (condNome) {
+            abertura = "O(A) condutor(a) " + condNome + " relata que ";
+          } else if (origemHistorico) {
+            abertura = "O(A) condutor(a) da ocorrência relata que ";
+          }
+        } else if (num === 1) {
+          const colegas1 = formatarListaNomes([condNome, t2Nome]);
+          if (t1Nome && colegas1) {
+            abertura = "A testemunha " + t1Nome + " confirma que estava em serviço com " + colegas1 + ", momento em que ";
+          } else if (colegas1) {
+            abertura = "Confirma que atuava na ocorrência acompanhado(a) de " + colegas1 + ", ocasião em que ";
+          } else if (t1Nome) {
+            abertura = "A testemunha " + t1Nome + " declara que ";
+          } else {
+            abertura = "Corroborando o relato inicial, declara que ";
+          }
+        } else {
+          const colegas2 = formatarListaNomes([condNome, t1Nome]);
+          if (t2Nome && colegas2) {
+            abertura = "A testemunha " + t2Nome + " ratifica que acompanhava " + colegas2 + " na diligência, oportunidade em que ";
+          } else if (colegas2) {
+            abertura = "Em consonância com os fatos presenciados junto a " + colegas2 + ", confirma que ";
+          } else if (t2Nome) {
+            abertura = "A testemunha " + t2Nome + " confirma que ";
+          } else {
+            abertura = "Em consonância com os fatos presenciados, confirma que ";
+          }
+        }
+
+        if (abertura) {
+          return abertura + ajustarInicioCorpo(t);
         }
         return t;
       }
 
       if (el.depoimentoCondutor) {
         el.depoimentoCondutor.addEventListener("input", function () {
-          if (!t1Manual && el.depoimentoTestemunha1) el.depoimentoTestemunha1.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 1);
-          if (!t2Manual && el.depoimentoTestemunha2) el.depoimentoTestemunha2.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 2);
+          if (!t1Manual && el.depoimentoTestemunha1) el.depoimentoTestemunha1.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 1, false);
+          if (!t2Manual && el.depoimentoTestemunha2) el.depoimentoTestemunha2.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 2, false);
           salvarEstado();
         });
       }
@@ -3464,12 +3793,57 @@ Escrivão - Carlos Lima"></textarea>
 
       ligarSeguro("btnReaplicarT1", function () {
         t1Manual = false;
-        if (el.depoimentoTestemunha1 && el.depoimentoCondutor) el.depoimentoTestemunha1.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 1);
+        if (el.depoimentoTestemunha1 && el.depoimentoCondutor) el.depoimentoTestemunha1.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 1, false);
         salvarEstado();
       });
       ligarSeguro("btnReaplicarT2", function () {
         t2Manual = false;
-        if (el.depoimentoTestemunha2 && el.depoimentoCondutor) el.depoimentoTestemunha2.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 2);
+        if (el.depoimentoTestemunha2 && el.depoimentoCondutor) el.depoimentoTestemunha2.value = gerarVariacaoDepoimento(el.depoimentoCondutor.value, 2, false);
+        salvarEstado();
+      });
+
+      function obterTextoHistoricoParaDepoimento() {
+        const hist = el.historicoOcorrencia ? el.historicoOcorrencia.value.trim() : "";
+        if (hist) return hist;
+        const rel = el.relatorioEquipe ? el.relatorioEquipe.value.trim() : "";
+        return rel;
+      }
+
+      ligarSeguro("btnReplicarHistCondutor", function () {
+        const base = obterTextoHistoricoParaDepoimento();
+        if (!base) {
+          window.alert("Preencha primeiro o Histórico da Ocorrência (ou Relatório da Equipe) antes de replicar.");
+          return;
+        }
+        if (el.depoimentoCondutor) {
+          el.depoimentoCondutor.value = gerarVariacaoDepoimento(base, 0, true);
+          el.depoimentoCondutor.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+
+      ligarSeguro("btnReplicarHistT1", function () {
+        const base = obterTextoHistoricoParaDepoimento();
+        if (!base) {
+          window.alert("Preencha primeiro o Histórico da Ocorrência (ou Relatório da Equipe) antes de replicar.");
+          return;
+        }
+        t1Manual = true;
+        if (el.depoimentoTestemunha1) {
+          el.depoimentoTestemunha1.value = gerarVariacaoDepoimento(base, 1, true);
+        }
+        salvarEstado();
+      });
+
+      ligarSeguro("btnReplicarHistT2", function () {
+        const base = obterTextoHistoricoParaDepoimento();
+        if (!base) {
+          window.alert("Preencha primeiro o Histórico da Ocorrência (ou Relatório da Equipe) antes de replicar.");
+          return;
+        }
+        t2Manual = true;
+        if (el.depoimentoTestemunha2) {
+          el.depoimentoTestemunha2.value = gerarVariacaoDepoimento(base, 2, true);
+        }
         salvarEstado();
       });
 
@@ -3611,12 +3985,21 @@ Escrivão - Carlos Lima"></textarea>
 
             const selPart = document.createElement("select");
             selPart.style.cssText = "padding:5px 8px;font-size:0.8rem;";
-            ["A definir (Editar)", "Vítima", "Suspeito/Conduzido", "Comunicante", "Testemunha"].forEach(function (op) {
+            ["Vítima", "Suspeito/Conduzido", "Comunicante", "Testemunha", "A definir (Editar)"].forEach(function (op) {
               const opt = document.createElement("option");
               opt.value = op;
               opt.textContent = op;
               selPart.appendChild(opt);
             });
+            if (anexo.participacaoSelecionada) {
+              selPart.value = anexo.participacaoSelecionada;
+            }
+            selPart.addEventListener("change", function () {
+              anexo.participacaoSelecionada = selPart.value;
+              salvarEstado();
+            });
+            inpNome.addEventListener("input", function () { anexo.nomeDetectado = inpNome.value; });
+            inpDoc.addEventListener("input", function () { anexo.docDetectado = inpDoc.value; });
 
             const rowBtns = document.createElement("div");
             rowBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
@@ -3628,11 +4011,13 @@ Escrivão - Carlos Lima"></textarea>
             btnLancar.addEventListener("click", function () {
               const n = inpNome.value.trim() || "Participante do doc. (" + (anexo.nome || "foto") + ")";
               const d = inpDoc.value.trim();
-              adicionarParteSemDuplicar(selPart.value, n, d, "");
+              const papel = selPart.value || "Vítima";
+              anexo.participacaoSelecionada = papel;
+              adicionarParteSemDuplicar(papel, n, d, "", true);
               renderizarPartes();
               salvarEstado();
-              btnLancar.textContent = "✓ Lançado!";
-              setTimeout(function () { btnLancar.textContent = "+ Lançar Participante"; }, 1800);
+              btnLancar.textContent = "✓ Lançado (" + papel + ")";
+              setTimeout(function () { btnLancar.textContent = "+ Lançar Participante"; }, 2000);
             });
 
             const btn = document.createElement("button");
@@ -4051,17 +4436,7 @@ Escrivão - Carlos Lima"></textarea>
                 anexoObj.nomeDetectado = dadosId[0].nome;
                 anexoObj.docDetectado = dadosId[0].doc;
                 anexoObj.ocrStatus = "✓ Extraído: " + dadosId[0].nome + (dadosId[0].doc ? " (" + dadosId[0].doc + ")" : "");
-                const docLimpo = (dadosId[0].doc || "").replace(/\D/g, "");
-                const jaExiste = state.partes.some(function (ex) {
-                  const exDoc = (ex.documento || "").replace(/\D/g, "");
-                  return (dadosId[0].nome && dadosId[0].nome !== "Não identificado" && ex.nome && ex.nome.toLowerCase() === dadosId[0].nome.toLowerCase()) ||
-                         (docLimpo && exDoc && exDoc === docLimpo);
-                });
-                if (!jaExiste) {
-                  adicionarParteSemDuplicar("A definir (Editar)", dadosId[0].nome, dadosId[0].doc, "");
-                  renderizarPartes();
-                }
-                avisos.push("Documento '" + f.name + "' lido (" + ocrRes.metodo + "): " + dadosId[0].nome + (dadosId[0].doc ? " | " + dadosId[0].doc : "") + " — lançado em Partes (A definir).");
+                avisos.push("Documento '" + f.name + "' lido (" + ocrRes.metodo + "): " + dadosId[0].nome + (dadosId[0].doc ? " | " + dadosId[0].doc : "") + ". Selecione a participação abaixo da foto e clique em '+ Lançar Participante'.");
               } else {
                 anexoObj.ocrStatus = "✓ Foto lida, mas Nome/CPF/RG não identificados claramente";
                 avisos.push("Foto '" + f.name + "' lida (" + ocrRes.metodo + "), mas Nome/CPF/RG não foram identificados. Use os campos abaixo da foto.");
@@ -4180,19 +4555,25 @@ Escrivão - Carlos Lima"></textarea>
         return encontrados;
       }
 
-      function adicionarParteSemDuplicar(tipo, nome, doc, contato) {
+      function adicionarParteSemDuplicar(tipo, nome, doc, contato, atualizarTipoSeExistir) {
         if (!nome) return false;
         const nomeLimpo = nome.trim();
         const docLimpo = (doc || "").replace(/\D/g, "");
-        const jaExiste = state.partes.some(function (p) {
+        const existente = state.partes.find(function (p) {
           const pNome = (p.nome || "").trim().toLowerCase();
           const pDoc = (p.documento || "").replace(/\D/g, "");
           if (nomeLimpo !== "Não identificado" && pNome === nomeLimpo.toLowerCase()) return true;
           if (docLimpo && pDoc && pDoc === docLimpo) return true;
           return false;
         });
-        if (!jaExiste) {
+        if (!existente) {
           state.partes.push({ tipo: tipo, nome: nomeLimpo, documento: doc || "", contato: contato || "" });
+          return true;
+        }
+        if (atualizarTipoSeExistir || (existente.tipo === "A definir (Editar)" && tipo && tipo !== "A definir (Editar)")) {
+          existente.tipo = tipo;
+          if (doc && !existente.documento) existente.documento = doc;
+          if (contato && !existente.contato) existente.contato = contato;
           return true;
         }
         return false;
@@ -4437,41 +4818,13 @@ Escrivão - Carlos Lima"></textarea>
 
       function processarTriagem(avisosIniciais) {
         const bruto = el.triagemTexto.value.trim();
-        const temAnexos = Array.isArray(state.triagemAnexos) && state.triagemAnexos.length > 0;
 
-        if (!bruto && !temAnexos) {
-          renderizarTriagemAnexos(["Cole um texto/relato ou anexe um documento/imagem na Triagem antes de indexar."]);
+        if (!bruto) {
+          renderizarTriagemAnexos(["Cole um texto ou relato na área de colagem antes de clicar em Indexar Texto Colado."]);
           return;
         }
 
         const avisos = Array.isArray(avisosIniciais) ? avisosIniciais.slice() : [];
-
-        // 1. Imagens anexadas na Triagem que ainda não foram enviadas -> Evidências Fotográficas
-        if (temAnexos) {
-          let qtdAnexadas = 0;
-          state.triagemAnexos.forEach(function (anexo) {
-            if (anexo.jaIndexado) return;
-            const jaNaGaleria = state.fotos.some(function (f) { return f.id === anexo.id; });
-            if (!jaNaGaleria) {
-              state.fotos.push({
-                id: anexo.id,
-                dataUrl: anexo.dataUrl,
-                legenda: "Triagem: " + (anexo.nome || "Imagem anexada"),
-                latitude: null,
-                longitude: null,
-                precisao: null,
-                timestamp: new Date().toISOString(),
-                geoErro: "Anexado via Triagem"
-              });
-              qtdAnexadas += 1;
-            }
-            anexo.jaIndexado = true;
-          });
-          if (qtdAnexadas > 0) {
-            renderizarGaleriaFotos();
-            avisos.push(qtdAnexadas + " imagem(ns) da Triagem anexada(s) às Evidências Fotográficas / PDF.");
-          }
-        }
 
         if (bruto) {
           const matchOrigem = bruto.match(/\b(?:BA|COP|BO)\s*(?:n[º°.]*)?\s*[:#-]?\s*([0-9./-]{4,20})/i);
@@ -4585,7 +4938,6 @@ Escrivão - Carlos Lima"></textarea>
           }
 
           el.triagemTexto.value = "";
-          state.triagemAnexos = state.triagemAnexos.filter(function (a) { return !a.jaIndexado; });
         }
 
         atualizarContadorHistorico();
@@ -4595,6 +4947,10 @@ Escrivão - Carlos Lima"></textarea>
 
       el.btnProcessarTriagem.addEventListener("click", function () {
         processarTriagem([]);
+      });
+
+      ligarSeguro("btnVozTriagem", function () {
+        alternarDitado(this, el.triagemTexto, false);
       });
 
       ligarSeguro("btnLimparTriagemTexto", function () {
