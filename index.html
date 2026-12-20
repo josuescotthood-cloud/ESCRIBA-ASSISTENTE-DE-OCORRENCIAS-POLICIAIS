@@ -3,6 +3,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AOP - ASSISTENTE DE OCORRÊNCIAS POLICIAIS</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AOP">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     :root {
       --cor-primaria: #111827;
@@ -4725,5 +4731,10 @@ Escrivão - Carlos Lima"></textarea>
     window.__AOP_HTML_LIMPO__ = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     if (typeof window.__AOP_INIT__ === "function") {
       window.__AOP_INIT__();
+    }
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
     }
   </script></body></html>
