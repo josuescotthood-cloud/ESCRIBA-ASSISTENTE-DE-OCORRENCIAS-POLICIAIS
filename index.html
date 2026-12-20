@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ESCRIBA">
-  <link rel="manifest" href="manifest.json?v=26">
-  <link rel="apple-touch-icon" href="icon-192.png?v=26">
+  <link rel="manifest" href="manifest.json?v=28">
+  <link rel="apple-touch-icon" href="icon-192.png?v=28">
   <style>
     :root {
       --cor-primaria: #111827;
@@ -1121,7 +1121,7 @@
       <section id="tab-1" class="tab-panel active" role="tabpanel">
         <div class="panel-header">
           <h2>1. Triagem Inicial, Dados de Atendimento, Local e Equipe Policial</h2>
-          <p>Cole um relato ou anexe documentos de texto (`.txt`, `.csv`, `.json`) na Triagem Inicial para autopreenchimento de policiais, partes, veículos, lacres e coordenadas.</p>
+          <p>Cole um relato, dite por voz ou anexe documentos (foto, PDF, DOCX, TXT) na Triagem Inicial para analisar e distribuir policiais, participantes, veículos, lacres e coordenadas nos campos adequados (sem alterar o Histórico).</p>
         </div>
 
         <!-- ÁREA DE TRIAGEM INICIAL NO TOPO DA ABA 01 -->
@@ -4053,7 +4053,38 @@ Escrivão - Carlos Lima"></textarea>
               salvarEstado();
             });
 
+            const btnGirar = document.createElement("button");
+            btnGirar.type = "button";
+            btnGirar.className = "btn btn-secondary btn-sm";
+            btnGirar.textContent = "↻ Girar 90°";
+            btnGirar.title = "Girar foto em 90° e tentar nova leitura";
+            btnGirar.addEventListener("click", async function () {
+              anexo.rotacaoManual = ((anexo.rotacaoManual || 0) + 90) % 360;
+              btnGirar.disabled = true;
+              btnGirar.textContent = "Lendo...";
+              const ocrNovo = await extrairTextoImagemOcr(anexo.dataUrl, anexo.nome, [anexo.rotacaoManual]);
+              const avisosGiro = [];
+              if (ocrNovo.texto) {
+                const dadosGiro = extrairDadosDocumentoIdentidade(ocrNovo.texto);
+                anexo.ocrOk = true;
+                if (dadosGiro.length > 0) {
+                  anexo.nomeDetectado = dadosGiro[0].nome;
+                  anexo.docDetectado = dadosGiro[0].doc;
+                  anexo.ocrStatus = "✓ Extraído (" + anexo.rotacaoManual + "°): " + dadosGiro[0].nome + (dadosGiro[0].doc ? " (" + dadosGiro[0].doc + ")" : "");
+                  avisosGiro.push("Foto '" + anexo.nome + "' relida em " + anexo.rotacaoManual + "°: " + dadosGiro[0].nome + (dadosGiro[0].doc ? " | " + dadosGiro[0].doc : ""));
+                } else {
+                  anexo.ocrStatus = "✓ Foto girada (" + anexo.rotacaoManual + "°), mas Nome/CPF/RG não identificados";
+                  avisosGiro.push("Foto '" + anexo.nome + "' girada (" + anexo.rotacaoManual + "°), sem identificação clara de Nome/CPF/RG.");
+                }
+              } else {
+                avisosGiro.push("Não foi possível ler '" + anexo.nome + "' após girar " + anexo.rotacaoManual + "°.");
+              }
+              salvarEstado();
+              renderizarTriagemAnexos(avisosGiro);
+            });
+
             rowBtns.appendChild(btnLancar);
+            rowBtns.appendChild(btnGirar);
             rowBtns.appendChild(btn);
 
             card.appendChild(inpNome);
@@ -4091,75 +4122,133 @@ Escrivão - Carlos Lima"></textarea>
         el.triagemPreview.appendChild(box);
       }
 
-      async function prepararImagemParaOcr(file) {
-        return new Promise(function (resolve) {
-          const reader = new FileReader();
-          reader.onerror = function () { resolve(file); };
-          reader.onload = function (ev) {
+      async function carregarFonteImagemOrientada(fonte) {
+        if (typeof createImageBitmap === "function") {
+          try {
+            return await createImageBitmap(fonte, { imageOrientation: "from-image" });
+          } catch (eBmp) {
+            try {
+              return await createImageBitmap(fonte);
+            } catch (eBmp2) {}
+          }
+        }
+        return await new Promise(function (resolve, reject) {
+          if (typeof fonte === "string") {
             const img = new Image();
-            img.onerror = function () { resolve(file); };
-            img.onload = function () {
-              try {
-                const maxDim = 2000;
-                const escala = Math.min(1, maxDim / Math.max(img.width, img.height));
-                const w = Math.max(1, Math.round(img.width * escala));
-                const h = Math.max(1, Math.round(img.height * escala));
-                const canvas = document.createElement("canvas");
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, w, h);
-                // Escala de cinza + contraste compatível com iOS Safari e Android
-                const imgData = ctx.getImageData(0, 0, w, h);
-                const d = imgData.data;
-                const fator = 1.35;
-                for (let k = 0; k < d.length; k += 4) {
-                  const cinza = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
-                  const ajustado = Math.max(0, Math.min(255, (cinza - 128) * fator + 128));
-                  d[k] = ajustado;
-                  d[k + 1] = ajustado;
-                  d[k + 2] = ajustado;
-                }
-                ctx.putImageData(imgData, 0, 0);
-                resolve(canvas.toDataURL("image/png"));
-              } catch (e) {
-                resolve(ev.target.result);
-              }
-            };
+            img.onload = function () { resolve(img); };
+            img.onerror = reject;
+            img.src = fonte;
+            return;
+          }
+          const rd = new FileReader();
+          rd.onerror = reject;
+          rd.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () { resolve(img); };
+            img.onerror = reject;
             img.src = ev.target.result;
           };
-          reader.readAsDataURL(file);
+          rd.readAsDataURL(fonte);
         });
       }
 
-      async function extrairTextoImagemOcr(file, nomeArquivo) {
-        let erroDetalhe = "";
+      async function prepararImagemParaOcr(fonte, rotacaoGraus) {
+        try {
+          const bmp = await carregarFonteImagemOrientada(fonte);
+          const ang = ((rotacaoGraus || 0) % 360 + 360) % 360;
+          const origW = bmp.width || 1000;
+          const origH = bmp.height || 1000;
+          const maxDim = 2000;
+          const escala = Math.min(1, maxDim / Math.max(origW, origH));
+          const w = Math.max(1, Math.round(origW * escala));
+          const h = Math.max(1, Math.round(origH * escala));
+          const swap = ang === 90 || ang === 270;
+          const cw = swap ? h : w;
+          const ch = swap ? w : h;
+          const canvas = document.createElement("canvas");
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext("2d");
+          ctx.save();
+          ctx.translate(cw / 2, ch / 2);
+          if (ang !== 0) ctx.rotate((ang * Math.PI) / 180);
+          ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
+          ctx.restore();
+          if (typeof bmp.close === "function") {
+            try { bmp.close(); } catch (eClose) {}
+          }
+          const imgData = ctx.getImageData(0, 0, cw, ch);
+          const d = imgData.data;
+          const fator = 1.35;
+          for (let k = 0; k < d.length; k += 4) {
+            const cinza = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+            const ajustado = Math.max(0, Math.min(255, (cinza - 128) * fator + 128));
+            d[k] = ajustado;
+            d[k + 1] = ajustado;
+            d[k + 2] = ajustado;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          return canvas.toDataURL("image/png");
+        } catch (e) {
+          return typeof fonte === "string" ? fonte : "";
+        }
+      }
 
-        // 1. Tenta API nativa TextDetector primeiro (instantânea e 100% offline quando disponível)
-        if ("TextDetector" in window) {
+      function pontuarTextoDocumentoOcr(txt) {
+        if (!txt || !txt.trim()) return 0;
+        let pts = 0;
+        const dados = extrairDadosDocumentoIdentidade(txt);
+        if (dados.length > 0) {
+          if (dados[0].nome && !dados[0].nome.startsWith("Não identificado")) pts += 50;
+          if (dados[0].doc) pts += 40;
+        }
+        if (/\b(?:HABILITA[ÇC][ÃA]O|CNH|DETRAN|SENATRAN|DENATRAN|IDENTIDADE|REGISTRO\s+GERAL|FILIA[ÇC][ÃA]O|NOME|CPF)\b/i.test(txt)) {
+          pts += 20;
+        }
+        if (/\d{3}[.\s]?\d{3}[.\s]?\d{3}[\-.]?\d{2}/.test(normalizarDigitosOcr(txt))) {
+          pts += 15;
+        }
+        pts += Math.min(10, Math.floor(txt.trim().length / 40));
+        return pts;
+      }
+
+      async function extrairTextoImagemOcr(fileOrDataUrl, nomeArquivo, rotacoesPersonalizadas) {
+        let erroDetalhe = "";
+        const rotacoes = Array.isArray(rotacoesPersonalizadas) && rotacoesPersonalizadas.length > 0
+          ? rotacoesPersonalizadas
+          : [0, 90, 270, 180];
+
+        // 1. Tenta API nativa TextDetector na orientação original primeiro
+        if ("TextDetector" in window && rotacoes[0] === 0) {
           try {
             const detector = new window.TextDetector();
-            const bmp = await createImageBitmap(file);
+            const bmp = await carregarFonteImagemOrientada(fileOrDataUrl);
             const blocos = await detector.detect(bmp);
+            if (typeof bmp.close === "function") { try { bmp.close(); } catch (eC) {} }
             if (Array.isArray(blocos) && blocos.length > 0) {
-              const txtNat = blocos.map(function (b) { return b.rawValue || ""; }).filter(Boolean).join("\n");
-              if (txtNat.trim()) return { texto: txtNat.trim(), metodo: "Leitor Nativo", erro: "" };
+              const txtNat = blocos.map(function (b) { return b.rawValue || ""; }).filter(Boolean).join("\n").trim();
+              if (pontuarTextoDocumentoOcr(txtNat) >= 60) {
+                return { texto: txtNat, metodo: "Leitor Nativo", erro: "" };
+              }
             }
           } catch (eNat) {}
         }
 
-        // 2. Tenta Tesseract.js v5 (com fallback de CDN e workerBlobURL)
+        // 2. Tenta Tesseract.js v5 testando orientação (0°, 90°, 270°, 180°) até achar leitura válida do documento
         const cdns = [
           "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
           "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
         ];
         for (let c = 0; c < cdns.length; c += 1) {
+          let worker = null;
           try {
             mostrarProgressoTriagem("Carregando leitor OCR para '" + nomeArquivo + "'...");
             await carregarScriptExterno(cdns[c]);
             if (window.Tesseract && typeof window.Tesseract.createWorker === "function") {
-              const imgOcr = await prepararImagemParaOcr(file);
-              const worker = await window.Tesseract.createWorker("por", 1, {
+              let melhorTexto = "";
+              let melhorPontos = -1;
+              let melhorAng = 0;
+              worker = await window.Tesseract.createWorker("por", 1, {
                 workerBlobURL: true,
                 logger: function (m) {
                   if (m && m.status === "recognizing text" && typeof m.progress === "number") {
@@ -4167,13 +4256,34 @@ Escrivão - Carlos Lima"></textarea>
                   }
                 }
               });
-              const res = await worker.recognize(imgOcr);
+              for (let r = 0; r < rotacoes.length; r += 1) {
+                const ang = rotacoes[r];
+                if (r > 0) {
+                  mostrarProgressoTriagem("Ajustando orientação (" + ang + "°) para ler '" + nomeArquivo + "'...");
+                }
+                const imgOcr = await prepararImagemParaOcr(fileOrDataUrl, ang);
+                if (!imgOcr) continue;
+                const res = await worker.recognize(imgOcr);
+                const txt = (res && res.data && res.data.text) ? res.data.text.trim() : "";
+                const pts = pontuarTextoDocumentoOcr(txt);
+                if (pts > melhorPontos) {
+                  melhorPontos = pts;
+                  melhorTexto = txt;
+                  melhorAng = ang;
+                }
+                // Se já encontrou Nome + CPF/RG com clareza, encerra imediatamente
+                if (pts >= 90) break;
+              }
               await worker.terminate();
-              const txt = (res && res.data && res.data.text) ? res.data.text.trim() : "";
-              if (txt) return { texto: txt, metodo: "OCR", erro: "" };
+              worker = null;
+              if (melhorTexto) {
+                const sufixoAng = melhorAng !== 0 ? " (" + melhorAng + "°)" : "";
+                return { texto: melhorTexto, metodo: "OCR" + sufixoAng, erro: "" };
+              }
               erroDetalhe = "Nenhum texto legível encontrado na foto.";
             }
           } catch (errTess) {
+            if (worker) { try { await worker.terminate(); } catch (eTerm) {} }
             erroDetalhe = (errTess && errTess.message) ? errTess.message : "Bloqueado pelo navegador ou sem conexão.";
           }
         }
@@ -4517,6 +4627,16 @@ Escrivão - Carlos Lima"></textarea>
         }).join("\n");
       }
 
+      function capitalizarNomeProprio(nome) {
+        if (!nome) return "";
+        const s = nome.trim();
+        if (s !== s.toLowerCase()) return s;
+        return s.split(/\s+/).map(function (w, idx) {
+          if (idx > 0 && /^(?:da|de|do|das|dos|e)$/i.test(w)) return w.toLowerCase();
+          return w.charAt(0).toUpperCase() + w.slice(1);
+        }).join(" ");
+      }
+
       function extrairTodasPessoasTriagem(texto, rotuloRegex) {
         const encontrados = [];
         const rx = new RegExp(
@@ -4524,15 +4644,14 @@ Escrivão - Carlos Lima"></textarea>
           "\\s*[:\\-]\\s*([^\\n;]+?)(?=\\n|\\.\\s|;|$)",
           "gi"
         );
-        let m;
-        while ((m = rx.exec(texto)) !== null) {
-          let brutoPessoa = (m[1] || "").trim();
-          if (!brutoPessoa) continue;
+        function processarTrechoPessoa(trechoBruto) {
+          let brutoPessoa = (trechoBruto || "").trim();
+          if (!brutoPessoa) return;
           const docsExtraidos = [];
           let contato = "";
 
-          // Extrai TODOS os números de CPF/RG/CNH/ID/Matrícula e limpa letras/pontuação
-          const rxDocs = /(?:[,;\-\s]+)?(?:CPF|RG|CNH|ID(?:\s*Funcional)?|Matr[ií]cula)\s*[:\-#]?\s*([0-9.\-\/\s]{4,22})/gi;
+          // Extrai TODOS os números de CPF/RG/CNH/ID/Matrícula/Documento e limpa letras/pontuação
+          const rxDocs = /(?:[,;\-\s]+)?(?:CPF|RG|CNH|ID(?:\s*Funcional)?|Matr[ií]cula|Doc(?:umento)?(?:\s*n[º°.]*)?)\s*[:\-#]?\s*([0-9.\-\/\s]{4,22})/gi;
           let mDoc;
           const trechosDocRemover = [];
           while ((mDoc = rxDocs.exec(brutoPessoa)) !== null) {
@@ -4572,7 +4691,35 @@ Escrivão - Carlos Lima"></textarea>
 
           brutoPessoa = brutoPessoa.replace(/[,;\-\s]+$/, "").replace(/\s+/g, " ").trim();
           if (brutoPessoa) {
-            encontrados.push({ nome: brutoPessoa, doc: docsExtraidos.join(" / "), contato: contato });
+            encontrados.push({ nome: capitalizarNomeProprio(brutoPessoa), doc: docsExtraidos.join(" / "), contato: contato });
+          }
+        }
+
+        let m;
+        while ((m = rx.exec(texto)) !== null) {
+          processarTrechoPessoa(m[1]);
+        }
+
+        // Fallback para ditado por voz / texto corrido sem ":" (ex.: "testemunha João da Silva CPF 12345678900")
+        const rxVoz = new RegExp(
+          "(?:^|\\n|\\.|;|,|\\be\\b)\\s*(?:[oa]s?\\s+)?" + rotuloRegex +
+          "\\s+(?!(?:[:\\-]|d[aeo]s?\\b|que\\b|foi\\b|foram\\b|estava\\b|estavam\\b|fugiu\\b|informou\\b|relatou\\b|disse\\b|n[aã]o\\b|sem\\b))([^\\n.;]+?)(?=\\s+(?:v[ií]tima|testemunha|suspeito|conduzido|comunicante|indiciado|autor|preso|condutor|policial|pol[ií]cia|soldado|ve[ií]culo|carro|moto|placa|lacre|endere[çc]o|local|e\\s+(?:[oa]s?\\s+)?(?:v[ií]tima|testemunha|suspeito|conduzido|comunicante|policial|pol[ií]cia))|[.;\\n]|$)",
+          "gi"
+        );
+        let mv;
+        while ((mv = rxVoz.exec(texto)) !== null) {
+          const cand = (mv[1] || "").trim();
+          if (!cand || /^[:\-]/.test(cand)) continue;
+          const antesQtd = encontrados.length;
+          processarTrechoPessoa(cand);
+          if (encontrados.length > antesQtd) {
+            const ult = encontrados[encontrados.length - 1];
+            const jaTem = encontrados.slice(0, -1).some(function (x) {
+              return x.nome.toLowerCase() === ult.nome.toLowerCase();
+            });
+            if (jaTem || ult.nome.split(/\s+/).length > 6 || ult.nome.length < 3) {
+              encontrados.pop();
+            }
           }
         }
         return encontrados;
@@ -4656,8 +4803,10 @@ Escrivão - Carlos Lima"></textarea>
           return s;
         }
 
-        const rxRanksWord = "(?:(?:1[º°o]|2[º°o]|3[º°o])\\s*)?(?:Soldad[oa]s?|Sd|Cab[oa]s?|Cb|Sargent[oa]s?|Sgt|Subtenentes?|Subten|Sub-?Ten|Tenente-?Coronel|Ten\\.?\\s*Cel|Tenentes?|Ten|Capit[ãa](?:o|es)|Cap|Majores?|Maj|Coron[ée]is|Coronel|Cel|Al\\.?\\s*Sd|Inspetor(?:a|es|as)?(?:\\s+de\\s+Pol[ií]cia)?|Insp|Escriv[ãa](?:o|es)?(?:\\s+de\\s+Pol[ií]cia)?|Escr?|Delegad[oa]s?(?:\\s+de\\s+Pol[ií]cia)?|Del|Comiss[áa]ri[oa]s?|IPC|EPC|DPC|OPC|Policial(?:\\s+(?:Civil|Militar))?|Policiais(?:\\s+(?:Civis|Militares))?|Agentes?)\\.?(?:\\s*(?:PM|BM|PC)\\.?)?";
-        const rxStopWords = /^(?:e|ou|em|no|na|nos|nas|com|que|para|por|ao|aos|pelo|pela|via|vtr|viatura|durante|enquanto|quando|ap[óo]s|antes|at[ée]|sobre|entre|realizou|realizaram|realizava|efetuou|efetuaram|atendeu|atenderam|abordou|abordaram|conduziu|conduziram|prendeu|prenderam|informou|relatou|deslocou|foi|foram|policial|policiais|soldado|soldados|sd|cabo|cabos|cb|sargento|sargentos|sgt|subtenente|subtenentes|subten|tenente|tenentes|ten|capit[ãa]o|capit[ãa]es|cap|major|majores|maj|coronel|coron[ée]is|cel|inspetor|inspetora|inspetores|insp|escriv[ãa]o|escriv[ãa]es|escr|delegado|delegada|delegados|del|comiss[áa]rio|agente|agentes|pm|bm|pc)$/i;
+        rxRanksPluralMap.push([/^pol[ií]cia(?:\s+(?:civil|militar))?$/i, "Policial"]);
+        const rxRanksWord = "(?:(?:1[º°o]|2[º°o]|3[º°o])\\s*)?(?:Soldad[oa]s?|Sd|Cab[oa]s?|Cb|Sargent[oa]s?|Sgt|Subtenentes?|Subten|Sub-?Ten|Tenente-?Coronel|Ten\\.?\\s*Cel|Tenentes?|Ten|Capit[ãa](?:o|es)|Cap|Majores?|Maj|Coron[ée]is|Coronel|Cel|Al\\.?\\s*Sd|Inspetor(?:a|es|as)?(?:\\s+de\\s+Pol[ií]cia)?|Insp|Escriv[ãa](?:o|es)?(?:\\s+de\\s+Pol[ií]cia)?|Escr?|Delegad[oa]s?(?:\\s+de\\s+Pol[ií]cia)?|Del|Comiss[áa]ri[oa]s?|IPC|EPC|DPC|OPC|Policial(?:\\s+(?:Civil|Militar))?|Policiais(?:\\s+(?:Civis|Militares))?|Pol[ií]cia(?:\\s+(?:Civil|Militar))?|Agentes?)\\.?(?:\\s*(?:PM|BM|PC)\\.?)?";
+        const rxStopWords = /^(?:e|ou|em|no|na|nos|nas|com|que|para|por|ao|aos|pelo|pela|via|vtr|viatura|durante|enquanto|quando|ap[óo]s|antes|at[ée]|sobre|entre|realizou|realizaram|realizava|efetuou|efetuaram|atendeu|atenderam|abordou|abordaram|conduziu|conduziram|prendeu|prenderam|informou|relatou|deslocou|foi|foram|v[ií]tima|testemunha|suspeito|conduzido|comunicante|ve[ií]culo|placa|cpf|rg|cnh|documento|policial|policiais|pol[ií]cia|soldado|soldados|sd|cabo|cabos|cb|sargento|sargentos|sgt|subtenente|subtenentes|subten|tenente|tenentes|ten|capit[ãa]o|capit[ãa]es|cap|major|majores|maj|coronel|coron[ée]is|cel|inspetor|inspetora|inspetores|insp|escriv[ãa]o|escriv[ãa]es|escr|delegado|delegada|delegados|del|comiss[áa]rio|agente|agentes|pm|bm|pc)$/i;
+        const rxOutroRankInicio = new RegExp("^(?:" + rxRanksWord + ")$", "i");
 
         // 1. Rótulos explícitos (Guarnição:, Equipe:, Policiais:, Motorista:, Auxiliar:, Comandante:, Condutor:)
         const rxRotPol = /(?:^|\n|;)\s*(?:[-•*]\s*)?(?:policial(?:\s*\d+)?|policiais(?:\s+(?:militares|civis|envolvidos|na\s+ocorr[êe]ncia))?|agente(?:\s*\d+)?|agentes(?:\s+envolvidos)?|guarni[çc][ãa]o(?:\s+(?:da\s+)?(?:vtr|viatura)?(?:\s*[a-z0-9-]+)?)?|efetivo(?:\s+(?:da\s+)?(?:vtr|guarni[çc][ãa]o|pc|bm))?|equipe(?:\s+(?:policial|de\s+plant[ãa]o|da\s+vtr|pc|bm))?|condutor(?:\s+da\s+ocorr[êe]ncia)?|motorista(?:\s+vtr)?|patrulheiro(?:s)?|auxiliar(?:es)?|comandante|pms|bms)\s*[:\-]\s*([^\n;]+)/gi;
@@ -4707,20 +4856,34 @@ Escrivão - Carlos Lima"></textarea>
           // Corta o trecho antes de vírgula, ponto-e-vírgula, parênteses ou verbos/preposições de parada
           trecho = trecho.split(/[,;\n]/)[0].trim();
 
+          // Corta se aparecer outra patente no meio do trecho (ex.: "Josué e Polícia Ailton" -> processa Josué e deixa Polícia Ailton para a próxima iteração)
+          const idxInicioTrecho = mp.index + mp[0].indexOf(mp[3]);
+          const rxProxRank = new RegExp("(?:^|\\s+(?:e|ou)\\s+|\\s+)(" + rxRanksWord + ")\\s+", "gi");
+          const mProx = rxProxRank.exec(trecho);
+          if (mProx && mProx.index > 0) {
+            const posCorte = mProx.index;
+            const posRankNoBruto = idxInicioTrecho + posCorte + mProx[0].indexOf(mProx[1]);
+            trecho = trecho.slice(0, posCorte).trim();
+            if (posRankNoBruto > mp.index) {
+              rxPatente.lastIndex = Math.max(mp.index + 1, posRankNoBruto - 1);
+            }
+          }
+
           // Se houver " E " ou " / " separando múltiplos nomes (ex.: "ALVES JR. E PEREZ" ou "SILVA E SOUZA")
           const partesNomes = trecho.split(/\s+(?:e|ou)\s+|\s*\/\s*/i);
           partesNomes.forEach(function (parte, idxParte) {
+            const pTrim = parte.trim();
+            if (!pTrim || rxOutroRankInicio.test(pTrim.split(/\s+/)[0] || "")) return;
             // Se não for plural e for um segundo segmento longo, evita falso positivo após "e" em narrativa comum
             if (!ehPlural && idxParte > 0) {
-              const pCheck = parte.trim().split(/\s+/);
+              const pCheck = pTrim.split(/\s+/);
               if (pCheck.length > 3 || rxStopWords.test(pCheck[0] || "")) return;
             }
-            const palavrasBrutas = parte.trim().split(/\s+/);
+            const palavrasBrutas = pTrim.split(/\s+/);
             const temMaiusculaInicial = /^[A-ZÀ-Ú]/.test(palavrasBrutas[0] || "");
             const palavrasNome = [];
             for (let k = 0; k < palavrasBrutas.length && palavrasNome.length < 5; k += 1) {
               let w = palavrasBrutas[k].replace(/^[,;:()]+|[,;:()]+$/g, "");
-              // Remove ponto final exceto abreviações como JR. / SR. / NETO
               if (/\.$/.test(w) && !/^(?:JR|SR|FILHO|NETO)\.$/i.test(w)) {
                 w = w.replace(/\.+$/, "");
               }
@@ -4731,7 +4894,7 @@ Escrivão - Carlos Lima"></textarea>
             while (palavrasNome.length > 1 && /^(?:da|de|do|dos|das)$/i.test(palavrasNome[palavrasNome.length - 1])) {
               palavrasNome.pop();
             }
-            const nomePol = palavrasNome.join(" ").trim();
+            const nomePol = capitalizarNomeProprio(palavrasNome.join(" ").trim());
             if (nomePol.length >= 3 && !rxStopWords.test(nomePol)) {
               policiaisAchados.push({ cargo: cargo, nome: nomePol, doc: idxParte === 0 ? matInline : "" });
             }
@@ -4822,17 +4985,18 @@ Escrivão - Carlos Lima"></textarea>
       function extrairVeiculosDoTexto(bruto, avisos) {
         const veicRotulos = extrairTodasPessoasTriagem(bruto, "(?:ve[ií]culo(?:s)?|autom[oó]vel|carro|motocicleta|moto|caminhonete|caminh[aã]o)");
         veicRotulos.forEach(function (v) {
-          const mPlaca = v.nome.match(/\b([A-Z]{3}-?\d[A-Z0-9]\d{2})\b/i);
-          const placa = mPlaca ? mPlaca[1].toUpperCase() : "";
-          const desc = placa ? v.nome.replace(mPlaca[0], "").replace(/[,;\-\s]+$/, "").trim() : v.nome;
+          const mPlaca = v.nome.match(/\b([A-Za-z]{3})[\s\-]?(\d[A-Za-z0-9]\d{2})\b/i);
+          const placa = mPlaca ? (mPlaca[1] + mPlaca[2]).toUpperCase() : "";
+          const desc = placa ? v.nome.replace(mPlaca[0], "").replace(/\bplacas?\b/gi, "").replace(/[,;\-\s]+$/, "").trim() : v.nome;
           if (adicionarVeiculoSemDuplicar(desc || "Veículo", placa, "Identificado na triagem")) {
             avisos.push("Veículo adicionado: " + (desc || "Veículo") + (placa ? " (" + placa + ")" : ""));
           }
         });
-        const rxPlacas = /\b([A-Z]{3}-?\d[A-Z0-9]\d{2})\b/g;
+        // Suporta placas em maiúsculas, minúsculas, com hífen ou espaço do ditado por voz (ex.: "abc 1234", "ABC1D23")
+        const rxPlacas = /\b([A-Za-z]{3})[\s\-]?(\d[A-Za-z0-9]\d{2})\b/g;
         let mPl;
         while ((mPl = rxPlacas.exec(bruto)) !== null) {
-          const pl = mPl[1].toUpperCase();
+          const pl = (mPl[1] + mPl[2]).toUpperCase();
           if (adicionarVeiculoSemDuplicar("Veículo placa " + pl, pl, "Placa identificada na triagem")) {
             avisos.push("Placa de veículo identificada: " + pl);
           }
@@ -4933,31 +5097,10 @@ Escrivão - Carlos Lima"></textarea>
           renderizarPartes();
           renderizarVeiculos();
 
-          // Concatena no Histórico respeitando o limite de 1.800 caracteres (excedente vai para Termo de Declaração)
-          const textoLimpo = limparLinhasWhatsApp(bruto);
-          const historicoAtual = el.historicoOcorrencia.value.trim();
-          const candidatoHistorico = historicoAtual ? (historicoAtual + "\n\n" + textoLimpo) : textoLimpo;
-
-          if (candidatoHistorico.length <= LIMITE_HISTORICO) {
-            el.historicoOcorrencia.value = candidatoHistorico;
-            avisos.push("Relato concatenado no Histórico (" + candidatoHistorico.length + "/1.800 caracteres).");
+          if (avisos.length === 0) {
+            avisos.push("Nenhum dado estruturado (policiais, participantes, veículos, placas, coordenadas ou lacres) foi identificado no texto. O Histórico não foi alterado.");
           } else {
-            const espacoRestante = Math.max(0, LIMITE_HISTORICO - (historicoAtual ? historicoAtual.length + 2 : 0));
-            let parteHist = "";
-            let parteResto = textoLimpo;
-            if (espacoRestante > 20) {
-              let corte = textoLimpo.slice(0, espacoRestante);
-              const ultEspaco = Math.max(corte.lastIndexOf("\n"), corte.lastIndexOf(" "));
-              if (ultEspaco > espacoRestante * 0.6) corte = corte.slice(0, ultEspaco);
-              parteHist = corte.trim();
-              parteResto = textoLimpo.slice(corte.length).trim();
-              el.historicoOcorrencia.value = historicoAtual ? (historicoAtual + "\n\n" + parteHist) : parteHist;
-            }
-            if (parteResto) {
-              const termoAtual = el.termoDeclaracao.value.trim();
-              el.termoDeclaracao.value = termoAtual ? (termoAtual + "\n\n" + parteResto) : parteResto;
-            }
-            avisos.push("Histórico mantido dentro do limite de 1.800 caracteres para não bloquear a impressão; o excedente foi enviado ao Termo de Declaração.");
+            avisos.push("Dados analisados e distribuídos nos campos correspondentes (o Histórico não foi alterado).");
           }
 
           el.triagemTexto.value = "";
@@ -5101,7 +5244,7 @@ Escrivão - Carlos Lima"></textarea>
             window.location.reload();
           }, { once: true });
         }
-        navigator.serviceWorker.register("./sw.js?v=26", { updateViaCache: "none" })
+        navigator.serviceWorker.register("./sw.js?v=28", { updateViaCache: "none" })
           .then(function (reg) {
             if (reg && typeof reg.update === "function") {
               reg.update().catch(function () {});
