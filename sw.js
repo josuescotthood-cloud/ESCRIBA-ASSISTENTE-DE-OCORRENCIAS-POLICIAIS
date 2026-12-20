@@ -1,10 +1,10 @@
-const CACHE_NAME = "aop-pwa-v1";
+const CACHE_NAME = "escriba-pwa-v35";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./manifest.json?v=35",
+  "./icon-192.png?v=35",
+  "./icon-512.png?v=35"
 ];
 
 self.addEventListener("install", function (event) {
@@ -30,7 +30,7 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-store" })
       .then(function (response) {
         if (response && response.status === 200 && response.type === "basic") {
           const copy = response.clone();

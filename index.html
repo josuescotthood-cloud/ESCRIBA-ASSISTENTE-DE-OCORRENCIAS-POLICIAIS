@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ESCRIBA">
-  <link rel="manifest" href="manifest.json?v=28">
-  <link rel="apple-touch-icon" href="icon-192.png?v=28">
+  <link rel="manifest" href="manifest.json?v=35">
+  <link rel="apple-touch-icon" href="icon-192.png?v=35">
   <style>
     :root {
       --cor-primaria: #111827;
@@ -373,14 +373,15 @@
     }
 
     #aopForm .checkbox-row label {
-      background-color: rgba(17, 24, 39, 0.72);
-      color: #ffffff;
-      border: 1px solid rgba(197, 155, 39, 0.6);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 0.84rem;
+      background: transparent;
+      color: var(--cor-texto);
+      border: none;
+      border-radius: 0;
+      padding: 2px 0;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      backdrop-filter: blur(2px);
+      backdrop-filter: none;
     }
 
     .required-mark {
@@ -964,64 +965,238 @@
     }
 
     body.dark-mode #aopForm .form-group label,
-    body.dark-mode #aopForm .field-toolbar label,
-    body.dark-mode #aopForm .checkbox-row label {
+    body.dark-mode #aopForm .field-toolbar label {
       background-color: rgba(0, 0, 0, 0.45);
       border-color: rgba(197, 155, 39, 0.6);
+    }
+
+    body.dark-mode #aopForm .checkbox-row label {
+      background: transparent;
+      border: none;
+      color: #f1f5f9;
+    }
+
+
+    .acionamento-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--cor-destaque);
+      border-radius: 8px;
+      background-color: #fffbeb;
+    }
+
+    .acionamento-card h4 {
+      font-size: 0.9rem;
+      color: var(--cor-primaria);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .acionamento-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .acionamento-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .acionamento-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .acionamento-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-ligar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      background-color: #15803d;
+      color: #ffffff;
+      border: 1px solid #166534;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-ligar:hover {
+      background-color: #166534;
+    }
+
+    .btn-ligar.disabled {
+      background-color: #94a3b8;
+      border-color: #64748b;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .apf-subbox {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--cor-borda);
+      border-radius: 6px;
+      background-color: #ffffff;
+    }
+
+    .apf-subbox h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cor-primaria);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .apf-nota-pix {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+      text-align: justify;
+      line-height: 1.45;
+    }
+
+    body.dark-mode .acionamento-card {
+      background-color: #1e293b;
+      border-color: var(--cor-destaque);
+      color: #f8fafc;
+    }
+
+    body.dark-mode .acionamento-card h4,
+    body.dark-mode .apf-subbox h4 {
+      color: #f8fafc;
+    }
+
+    body.dark-mode .apf-subbox {
+      background-color: #0f172a;
+      border-color: #334155;
+    }
+
+    body.dark-mode .apf-nota-pix {
+      background-color: #172554;
+      border-color: #1d4ed8;
+      color: #dbeafe;
     }
 
     /* Regras de Impressão / PDF Oficial (@media print) */
     @media print {
       @page {
         size: A4;
-        margin: 15mm;
+        margin: 12mm 14mm;
       }
 
+      html,
       body,
       body.dark-mode {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
         background: #ffffff !important;
         color: #000000 !important;
-        padding-top: 0;
-        padding-bottom: 0;
-        font-size: 11pt;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 10.5pt !important;
+        line-height: 1.42 !important;
+      }
+
+      .aop-header,
+      .aop-header * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       .aop-header {
-        position: static;
-        background: #ffffff;
-        color: #000000;
-        border-bottom: 2px solid #000000;
-        box-shadow: none;
-        padding: 0 0 10px 0;
-        margin-bottom: 16px;
+        position: static !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        background-color: #000000 !important;
+        color: #ffffff !important;
+        border-bottom: 4px solid #c59b27 !important;
+        box-shadow: none !important;
+        padding: 10px 16px !important;
+        margin: 0 0 14px 0 !important;
+        min-height: 0 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
 
-      .aop-title-group h1,
-      .aop-title-group p,
-      .escriba-sub {
-        color: #000000;
-      }
-
-      .escriba-badge {
-        background: #f3f4f6;
-        color: #000000;
-        border: 1px solid #000000;
-        box-shadow: none;
+      .aop-header-brand {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        gap: 14px !important;
       }
 
       .aop-logo-box {
-        border: none;
-        padding: 0;
-        background: #ffffff;
+        width: 74px !important;
+        height: 74px !important;
+        padding: 4px !important;
+        background: #000000 !important;
+        border: none !important;
+      }
+
+      .aop-logo-fallback {
+        width: 60px !important;
+        height: 60px !important;
+      }
+
+      .aop-flag-rs {
+        width: 54px !important;
+        height: 36px !important;
+      }
+
+      .aop-title-group {
+        flex: 1 !important;
+        text-align: center !important;
+        align-items: center !important;
+      }
+
+      .aop-title-group h1 {
+        font-size: 13pt !important;
+        color: #ffffff !important;
+        margin: 0 !important;
+      }
+
+      .aop-title-group p,
+      .escriba-sub {
+        font-size: 9.5pt !important;
+        color: #f8fafc !important;
+      }
+
+      .escriba-badge {
+        background-color: #c59b27 !important;
+        color: #000000 !important;
+        border: none !important;
+        box-shadow: none !important;
       }
 
       #aopForm .form-group label,
       #aopForm .field-toolbar label,
       #aopForm .checkbox-row label {
-        background: none;
-        color: #000000;
-        border: none;
-        padding: 0;
+        background: none !important;
+        color: #000000 !important;
+        border: none !important;
+        padding: 0 !important;
       }
 
       .tabs-nav,
@@ -1038,11 +1213,23 @@
         display: none !important;
       }
 
+      .aop-container {
+        display: block !important;
+        flex: none !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
       #tab-4 {
         display: block !important;
-        border: none;
-        box-shadow: none;
-        padding: 0;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
 
       #tab-4 .panel-header {
@@ -1050,14 +1237,116 @@
       }
 
       .print-document {
-        border: none;
-        padding: 0;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
 
       .print-section {
-        page-break-inside: avoid;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
         border-bottom: 1px solid #999999;
+        margin-bottom: 12px !important;
+        padding-bottom: 8px !important;
       }
+
+      .print-section h4,
+      .apf-print-group h3 {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      .print-section p,
+      .print-section div,
+      #documentoFinal p,
+      #documentoFinal div {
+        text-align: justify !important;
+      }
+
+      #printChecklistApfOnly {
+        display: none !important;
+      }
+
+      body.printing-checklist-only .aop-container,
+      body.printing-checklist-only #tab-4,
+      body.printing-checklist-only .tabs-nav,
+      body.printing-checklist-only .aop-footer {
+        display: none !important;
+      }
+
+      body.printing-checklist-only .aop-header {
+        display: flex !important;
+      }
+
+      body.printing-checklist-only #printChecklistApfOnly {
+        display: block !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 10pt !important;
+        line-height: 1.38 !important;
+      }
+    }
+
+    #printChecklistApfOnly {
+      display: none;
+    }
+
+    .apf-print-subtitulo {
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .apf-print-subtitulo h2 {
+      font-size: 11.5pt;
+      text-transform: uppercase;
+      margin: 0;
+      color: #000000;
+    }
+
+    .apf-print-meta {
+      font-size: 9.2pt;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border: 1px solid #999999;
+      border-radius: 4px;
+      text-align: justify;
+    }
+
+    .apf-print-group {
+      margin-bottom: 10px;
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    .apf-print-group h3 {
+      font-size: 10pt;
+      text-transform: uppercase;
+      border-bottom: 1px solid #cccccc;
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    .apf-print-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 18px;
+      align-items: start;
+    }
+
+    .apf-print-list li {
+      font-size: 9.2pt;
+      line-height: 1.35;
+      text-align: justify;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
   </style>
 </head>
@@ -1143,7 +1432,8 @@
           <div class="triagem-acoes-grid">
             <label for="triagemAnexo" class="btn-anexar-label" title="Ler documento ou foto individualmente">📎 Anexar Documento</label>
             <input type="file" id="triagemAnexo" accept="image/*,.pdf,.docx,.txt,.csv,.json,.md,.log" multiple="" style="display: none;">
-            <button type="button" id="btnProcessarTriagem" class="btn btn-primary btn-sm" title="Indexar apenas o texto da área de colagem">⚡ Indexar Texto Colado</button>
+            <button type="button" id="btnProcessarTriagem" class="btn btn-primary btn-sm" title="Analisar o texto e preencher apenas os campos equivalentes (sem alterar o Histórico)">⚡ Indexar nos Campos</button>
+            <button type="button" id="btnEnviarTriagemHistorico" class="btn btn-success btn-sm" title="Enviar o texto exato desta caixa para o Histórico da Ocorrência">📝 Enviar para Histórico</button>
           </div>
           <div id="triagemPreview" class="list-container"></div>
         </div>
@@ -1171,8 +1461,8 @@
           </div>
 
           <div class="form-group">
-            <label for="numeroOrigem">N.º do BA / COP / Registro Inicial</label>
-            <input type="text" id="numeroOrigem" name="numeroOrigem" placeholder="Ex.: BA 2026/001234">
+            <label for="numeroOrigem">N.º do BO / BA / COP</label>
+            <input type="text" id="numeroOrigem" name="numeroOrigem" placeholder="Ex.: BO / BA / COP 2026/001234">
           </div>
 
           <div class="form-group">
@@ -1376,6 +1666,23 @@ Escrivão - Carlos Lima"></textarea>
           <div id="listaVeiculos" class="list-container">
             <p class="list-empty">Nenhum veículo envolvido adicionado.</p>
           </div>
+
+          <div class="checkbox-row" style="margin-top: 14px;">
+            <input type="checkbox" id="chkAcionarGuincho" name="chkAcionarGuincho">
+            <label for="chkAcionarGuincho">Necessita Acionar Guincho / Remoção (DETRAN)</label>
+          </div>
+
+          <div id="boxAcionamentoDetran" class="acionamento-card hidden no-print">
+            <h4>🚛 Acionamento Rápido — Guincho / DETRAN (Editável por Região)</h4>
+            <div class="form-group" style="margin-bottom: 6px;">
+              <label for="telDetranGuincho">Telefone do DETRAN / Guincho Credenciado</label>
+              <div class="acionamento-row">
+                <input type="tel" id="telDetranGuincho" placeholder="Ex.: 0800 905 5555 ou telefone do guincho local">
+                <a id="btnLigarDetran" href="#" class="btn-ligar disabled">📞 Ligar DETRAN / Guincho</a>
+              </div>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cor-texto-suave); text-align: justify;">O número informado fica salvo automaticamente neste aparelho para as próximas ocorrências da sua região.</p>
+          </div>
         </div>
 
         <!-- Cadeia de Custódia -->
@@ -1445,6 +1752,31 @@ Escrivão - Carlos Lima"></textarea>
               <input type="checkbox" id="chkVerificacaoImagens" name="chkVerificacaoImagens">
               <label for="chkVerificacaoImagens">Verificação de imagens</label>
             </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="chkLocalComMorte" name="chkLocalComMorte">
+              <label for="chkLocalComMorte">Ocorrência / Local com morte (Óbito)</label>
+            </div>
+          </div>
+
+          <div id="boxAcionamentoMorte" class="acionamento-card hidden no-print">
+            <h4>⚰️ Acionamentos — Local com Morte (Editável por Região)</h4>
+            <div class="acionamento-grid-2">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="telFuneraria">Telefone da Funerária (Remoção)</label>
+                <div class="acionamento-row">
+                  <input type="tel" id="telFuneraria" placeholder="Telefone da funerária local">
+                  <a id="btnLigarFuneraria" href="#" class="btn-ligar disabled">📞 Ligar Funerária</a>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="telPericiaIgp">Telefone da Perícia / IGP</label>
+                <div class="acionamento-row">
+                  <input type="tel" id="telPericiaIgp" placeholder="Telefone da perícia / IGP regional">
+                  <a id="btnLigarPericia" href="#" class="btn-ligar disabled">📞 Ligar Perícia</a>
+                </div>
+              </div>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cor-texto-suave); margin-top: 8px; text-align: justify;">Os números da Funerária e da Perícia ficam salvos automaticamente no aparelho conforme a sua região.</p>
           </div>
 
           <!-- Campo Relatório Resumo da Equipe -->
@@ -1490,6 +1822,59 @@ Escrivão - Carlos Lima"></textarea>
             <div class="form-group">
               <label for="testemunha2Rg">Testemunha 2 — RG / CPF / Contato</label>
               <input type="text" id="testemunha2Rg" placeholder="RG, CPF ou telefone">
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist de Peças do APF (SÓ ABRE SE FOR PRISÃO EM FLAGRANTE) -->
+        <div id="secaoChecklistApf" class="flagrante-box hidden">
+          <div class="field-toolbar" style="margin-bottom: 10px;">
+            <h3 style="margin-bottom: 0;">Checklist de Documentos — Auto de Prisão em Flagrante (APF)</h3>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span id="apfProgressoBadge" class="char-counter">0 / 23 peças principais</span>
+              <button type="button" id="btnImprimirChecklistApf" class="btn btn-primary btn-sm">📄 Gerar PDF do Checklist</button>
+            </div>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--cor-texto-suave); margin-bottom: 12px; text-align: justify;">
+            Marque as peças já produzidas. <strong>Obs.:</strong> é necessário incluir o depoimento do Condutor (item 13.1) para liberar as demais peças no sistema.
+          </p>
+
+          <div class="apf-subbox">
+            <h4>Peças Principais do APF</h4>
+            <div id="apfListaPrincipal" class="checkbox-grid"></div>
+          </div>
+
+          <div class="apf-subbox">
+            <div class="checkbox-row" style="margin-bottom: 8px;">
+              <input type="checkbox" id="chkApfAfiancavel" name="chkApfAfiancavel">
+              <label for="chkApfAfiancavel">Crime Afiançável (Fiança / PIX)</label>
+            </div>
+            <div id="apfBoxAfiancavel" class="hidden">
+              <div id="apfListaAfiancavel" class="checkbox-grid"></div>
+              <div class="apf-nota-pix">
+                <strong>Roteiro Fiança via PIX:</strong> 1. Documento = Capa do APF; 2. Documento = Solicitação Pgto. Fiança com PIX; 3. Remessa processual no SPJ (Tipo Ação: Pgto. Fiança Pix); 4. Com o n° do processo, no EPROC gerar a guia para pgto. com PIX; 5. Documento = Comprovante pgto. com Fiança Pix (escaneado) ou Certidão de Não Pgto. Fiança com PIX; 6. Segue, como de costume, os demais passos para a finalização do APF, que após fechado, haverá a remessa dos demais documentos.
+                <br><strong>Obs.:</strong> Para o pagamento de fiança, <strong>EXCLUSIVAMENTE com PIX</strong>, não é necessário gerar a Guia de Recolhimento de Fiança. Essa guia somente se faz necessária no pagamento de fiança em dinheiro.
+              </div>
+            </div>
+          </div>
+
+          <div class="apf-subbox">
+            <div class="checkbox-row" style="margin-bottom: 8px;">
+              <input type="checkbox" id="chkApfDrogas" name="chkApfDrogas">
+              <label for="chkApfDrogas">Envolve Drogas / Entorpecentes</label>
+            </div>
+            <div id="apfBoxDrogas" class="hidden">
+              <div id="apfListaDrogas" class="checkbox-grid"></div>
+            </div>
+          </div>
+
+          <div class="apf-subbox">
+            <div class="checkbox-row" style="margin-bottom: 8px;">
+              <input type="checkbox" id="chkApfArmas" name="chkApfArmas">
+              <label for="chkApfArmas">Envolve Armas e Munições</label>
+            </div>
+            <div id="apfBoxArmas" class="hidden">
+              <div id="apfListaArmas" class="checkbox-grid"></div>
             </div>
           </div>
         </div>
@@ -1636,7 +2021,7 @@ Escrivão - Carlos Lima"></textarea>
           </div>
           <div class="print-section">
             <div class="field-toolbar" style="margin-bottom: 8px;">
-              <h4>3. Checklist de Local e Relatório Resumo da Equipe</h4>
+              <h4>3. Relatório Resumo da Equipe</h4>
               <div class="no-print" style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button type="button" id="btnResumoEditarRel" class="btn btn-secondary btn-sm">Editar</button>
                 <button type="button" id="btnResumoLimparRel" class="btn btn-secondary btn-sm">Limpar</button>
@@ -1685,6 +2070,7 @@ Escrivão - Carlos Lima"></textarea>
             <label for="importarJsonInput" class="btn btn-secondary" style="margin: 0; cursor: pointer;">Importar Backup (.json)</label>
             <input type="file" id="importarJsonInput" accept=".json" class="hidden">
             <button type="button" id="btnLimparRascunho" class="btn btn-danger">Limpar / Novo</button>
+            <button type="button" id="btnImprimirChecklistApfTab4" class="btn btn-secondary hidden">📄 PDF Checklist APF</button>
             <button type="button" id="btnImprimirPdf" class="btn btn-primary">Imprimir / Gerar PDF</button>
           </div>
         </div>
@@ -1701,6 +2087,9 @@ Escrivão - Carlos Lima"></textarea>
       </section>
     </form>
   </main>
+
+  <!-- Área Exclusiva para Impressão / PDF Apenas do Checklist APF -->
+  <section id="printChecklistApfOnly" aria-hidden="true"></section>
 
   <footer class="aop-footer no-print">
     Desenvolvedor: Policial Civil Josué Scott Hood Fernandes — Contato: 53 999279492
@@ -1954,6 +2343,7 @@ Escrivão - Carlos Lima"></textarea>
       const STORAGE_KEY = "aop_ocorrencia_rascunho_v3";
       const PLANTAO_KEY = "aop_efetivo_plantao_v1";
       const SALVOS_KEY = "aop_atendimentos_salvos_v1";
+      const TEL_REGIAO_KEY = "escriba_telefones_regiao_v1";
       const LIMITE_HISTORICO = 1800;
 
       const state = {
@@ -1977,6 +2367,11 @@ Escrivão - Carlos Lima"></textarea>
           chkPericiaAcionada: false,
           chkColetaVestigios: false,
           chkVerificacaoImagens: false,
+          chkAcionarGuincho: false,
+          chkLocalComMorte: false,
+          chkApfAfiancavel: false,
+          chkApfDrogas: false,
+          chkApfArmas: false,
           relatorioEquipe: "",
           triagemTexto: "",
           historicoOcorrencia: "",
@@ -1998,6 +2393,7 @@ Escrivão - Carlos Lima"></textarea>
         depoimentosExtras: [],
         fotos: [],
         triagemAnexos: [],
+        checklistApf: {},
         atualizadoEm: null
       };
 
@@ -2092,7 +2488,29 @@ Escrivão - Carlos Lima"></textarea>
         btnExcluirRelatorioEquipe: document.getElementById("btnExcluirRelatorioEquipe"),
 
         secaoFlagrante: document.getElementById("secaoFlagrante"),
+        secaoChecklistApf: document.getElementById("secaoChecklistApf"),
         secaoDepoimentosFlagrante: document.getElementById("secaoDepoimentosFlagrante"),
+        chkAcionarGuincho: document.getElementById("chkAcionarGuincho"),
+        boxAcionamentoDetran: document.getElementById("boxAcionamentoDetran"),
+        telDetranGuincho: document.getElementById("telDetranGuincho"),
+        btnLigarDetran: document.getElementById("btnLigarDetran"),
+        chkLocalComMorte: document.getElementById("chkLocalComMorte"),
+        boxAcionamentoMorte: document.getElementById("boxAcionamentoMorte"),
+        telFuneraria: document.getElementById("telFuneraria"),
+        btnLigarFuneraria: document.getElementById("btnLigarFuneraria"),
+        telPericiaIgp: document.getElementById("telPericiaIgp"),
+        btnLigarPericia: document.getElementById("btnLigarPericia"),
+        apfProgressoBadge: document.getElementById("apfProgressoBadge"),
+        apfListaPrincipal: document.getElementById("apfListaPrincipal"),
+        chkApfAfiancavel: document.getElementById("chkApfAfiancavel"),
+        apfBoxAfiancavel: document.getElementById("apfBoxAfiancavel"),
+        apfListaAfiancavel: document.getElementById("apfListaAfiancavel"),
+        chkApfDrogas: document.getElementById("chkApfDrogas"),
+        apfBoxDrogas: document.getElementById("apfBoxDrogas"),
+        apfListaDrogas: document.getElementById("apfListaDrogas"),
+        chkApfArmas: document.getElementById("chkApfArmas"),
+        apfBoxArmas: document.getElementById("apfBoxArmas"),
+        apfListaArmas: document.getElementById("apfListaArmas"),
         condutorNome: document.getElementById("condutorNome"),
         condutorRg: document.getElementById("condutorRg"),
         testemunha1Nome: document.getElementById("testemunha1Nome"),
@@ -2136,6 +2554,9 @@ Escrivão - Carlos Lima"></textarea>
         importarJsonInput: document.getElementById("importarJsonInput"),
         btnLimparRascunho: document.getElementById("btnLimparRascunho"),
         btnImprimirPdf: document.getElementById("btnImprimirPdf"),
+        btnImprimirChecklistApf: document.getElementById("btnImprimirChecklistApf"),
+        btnImprimirChecklistApfTab4: document.getElementById("btnImprimirChecklistApfTab4"),
+        printChecklistApfOnly: document.getElementById("printChecklistApfOnly"),
         listaAtendimentosSalvos: document.getElementById("listaAtendimentosSalvos")
       };
 
@@ -2151,7 +2572,9 @@ Escrivão - Carlos Lima"></textarea>
 
       const camposCheckboxIds = [
         "chkLocalPreservado", "chkLocalPrejudicado", "chkPericiaAcionada",
-        "chkColetaVestigios", "chkVerificacaoImagens"
+        "chkColetaVestigios", "chkVerificacaoImagens",
+        "chkAcionarGuincho", "chkLocalComMorte",
+        "chkApfAfiancavel", "chkApfDrogas", "chkApfArmas"
       ];
 
       // =========================================================
@@ -2192,6 +2615,8 @@ Escrivão - Carlos Lima"></textarea>
         });
         atualizarVisibilidadeOutros();
         atualizarVisibilidadeFlagrante();
+        atualizarVisibilidadeAcionamentos();
+        renderizarChecklistApf();
         renderizarPoliciaisOcorrencia();
         renderizarPartes();
         renderizarVeiculos();
@@ -2252,6 +2677,7 @@ Escrivão - Carlos Lima"></textarea>
         state.depoimentosExtras = [];
         state.fotos = [];
         state.triagemAnexos = [];
+        state.checklistApf = {};
         state.atualizadoEm = null;
         t1Manual = false;
         t2Manual = false;
@@ -2357,6 +2783,7 @@ Escrivão - Carlos Lima"></textarea>
         state.depoimentosExtras = Array.isArray(salvo.depoimentosExtras) ? salvo.depoimentosExtras : [];
         state.fotos = Array.isArray(salvo.fotos) ? salvo.fotos : [];
         state.triagemAnexos = Array.isArray(salvo.triagemAnexos) ? salvo.triagemAnexos : [];
+        state.checklistApf = (salvo.checklistApf && typeof salvo.checklistApf === "object") ? salvo.checklistApf : {};
         state.atualizadoEm = salvo.atualizadoEm || null;
         if (salvo.campos && typeof salvo.campos === "object") {
           Object.keys(state.campos).forEach(function (chave) {
@@ -2409,8 +2836,168 @@ Escrivão - Carlos Lima"></textarea>
       function atualizarVisibilidadeFlagrante() {
         const ativo = ehPrisaoEmFlagrante();
         if (el.secaoFlagrante) el.secaoFlagrante.classList.toggle("hidden", !ativo);
+        if (el.secaoChecklistApf) el.secaoChecklistApf.classList.toggle("hidden", !ativo);
+        if (el.btnImprimirChecklistApfTab4) el.btnImprimirChecklistApfTab4.classList.toggle("hidden", !ativo);
         if (el.secaoDepoimentosFlagrante) el.secaoDepoimentosFlagrante.classList.toggle("hidden", !ativo);
       }
+
+
+      // =========================================================
+      // CHECKLIST APF + TELEFONES ÚTEIS REGIONAIS (DETRAN / FUNERÁRIA / PERÍCIA)
+      // =========================================================
+      const APF_ITENS_PRINCIPAIS = [
+        { id: "apf_01", label: "1. Capa" },
+        { id: "apf_02", label: "2. Ocorrência - Flagrante" },
+        { id: "apf_03", label: "3. Objetos / Armas / Veículos" },
+        { id: "apf_04", label: "4. Auto de Apreensão" },
+        { id: "apf_05", label: "5. Ofício ao Juiz" },
+        { id: "apf_06", label: "6. Ofício ao Promotor" },
+        { id: "apf_07", label: "7. Ofício ao Familiar" },
+        { id: "apf_08", label: "8. Ofício ao Defensor Público" },
+        { id: "apf_09", label: "9. Ofício ao Diretor do Presídio" },
+        { id: "apf_10", label: "10. Cientificação dos Direitos Constitucionais" },
+        { id: "apf_11", label: "11. Portaria Escrivão 'ad hoc'" },
+        { id: "apf_12", label: "12. Corpo da Assentada" },
+        { id: "apf_13_1", label: "13.1. Depoimento: Condutor (libera demais peças)" },
+        { id: "apf_13_2", label: "13.2. Depoimento: Testemunha 1" },
+        { id: "apf_13_3", label: "13.3. Depoimento: Testemunha 2" },
+        { id: "apf_13_4", label: "13.4. Depoimento: Vítima" },
+        { id: "apf_13_5", label: "13.5. Depoimento: Indiciado" },
+        { id: "apf_14", label: "14. Vida Pregressa / Antecedentes" },
+        { id: "apf_15", label: "15. Nota de Culpa" },
+        { id: "apf_16", label: "16. Ofício de Encaminhamento ao PML / Boletim Médico" },
+        { id: "apf_17", label: "17. Despacho da Autoridade Policial" },
+        { id: "apf_18", label: "17.1. Representação por preventiva (se cabível)" },
+        { id: "apf_21_rel", label: "22. Relação de Peças" }
+      ];
+
+      const APF_ITENS_AFIANCAVEL = [
+        { id: "apf_fia_cert", label: "Certidão do Termo de Fiança" },
+        { id: "apf_fia_guia", label: "Guia de Recolhimento (somente pgto. em dinheiro)" },
+        { id: "apf_fia_pix_sol", label: "PIX: Solicitação Pgto. Fiança com PIX + Remessa SPJ + Guia EPROC" },
+        { id: "apf_fia_pix_comp", label: "PIX: Comprovante pgto. Fiança Pix (ou Certidão de Não Pgto.)" }
+      ];
+
+      const APF_ITENS_DROGAS = [
+        { id: "apf_19_drg", label: "18. Portaria de Nomeação de Peritos (Drogas)" },
+        { id: "apf_20_drg", label: "19. Laudo de Constatação Preliminar de Substância Entorpecente (1 por tipo; inserir após Auto de Apreensão)" }
+      ];
+
+      const APF_ITENS_ARMAS = [
+        { id: "apf_21_arm", label: "20. Portaria de Nomeação de Peritos (Armas e Munições)" },
+        { id: "apf_22_arm", label: "21. Laudo de Constatação de Funcionabilidade" }
+      ];
+
+      function atualizarBadgeProgressoApf() {
+        if (!el.apfProgressoBadge) return;
+        const map = state.checklistApf || {};
+        const marcados = APF_ITENS_PRINCIPAIS.filter(function (it) { return Boolean(map[it.id]); }).length;
+        el.apfProgressoBadge.textContent = marcados + " / " + APF_ITENS_PRINCIPAIS.length + " peças principais";
+      }
+
+      function montarGrupoChecklistApf(container, itens) {
+        if (!container) return;
+        container.innerHTML = "";
+        if (!state.checklistApf || typeof state.checklistApf !== "object") state.checklistApf = {};
+        itens.forEach(function (it) {
+          const row = document.createElement("div");
+          row.className = "checkbox-row";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.id = it.id;
+          cb.checked = Boolean(state.checklistApf[it.id]);
+          cb.addEventListener("change", function () {
+            state.checklistApf[it.id] = cb.checked;
+            atualizarBadgeProgressoApf();
+            salvarEstado();
+          });
+          const lbl = document.createElement("label");
+          lbl.setAttribute("for", it.id);
+          lbl.textContent = it.label;
+          row.appendChild(cb);
+          row.appendChild(lbl);
+          container.appendChild(row);
+        });
+      }
+
+      function renderizarChecklistApf() {
+        montarGrupoChecklistApf(el.apfListaPrincipal, APF_ITENS_PRINCIPAIS);
+        montarGrupoChecklistApf(el.apfListaAfiancavel, APF_ITENS_AFIANCAVEL);
+        montarGrupoChecklistApf(el.apfListaDrogas, APF_ITENS_DROGAS);
+        montarGrupoChecklistApf(el.apfListaArmas, APF_ITENS_ARMAS);
+        if (el.apfBoxAfiancavel && el.chkApfAfiancavel) {
+          el.apfBoxAfiancavel.classList.toggle("hidden", !el.chkApfAfiancavel.checked);
+        }
+        if (el.apfBoxDrogas && el.chkApfDrogas) {
+          el.apfBoxDrogas.classList.toggle("hidden", !el.chkApfDrogas.checked);
+        }
+        if (el.apfBoxArmas && el.chkApfArmas) {
+          el.apfBoxArmas.classList.toggle("hidden", !el.chkApfArmas.checked);
+        }
+        atualizarBadgeProgressoApf();
+      }
+
+      function atualizarLinkTelefone(inputEl, btnEl) {
+        if (!inputEl || !btnEl) return;
+        const bruto = (inputEl.value || "").trim();
+        const limpo = bruto.replace(/[^0-9+]/g, "");
+        if (limpo.length >= 3) {
+          btnEl.href = "tel:" + limpo;
+          btnEl.classList.remove("disabled");
+        } else {
+          btnEl.href = "#";
+          btnEl.classList.add("disabled");
+        }
+      }
+
+      function carregarTelefonesRegiao() {
+        let dados = {};
+        try {
+          const raw = localStorage.getItem(TEL_REGIAO_KEY);
+          if (raw) dados = JSON.parse(raw) || {};
+        } catch (e) {}
+        if (el.telDetranGuincho) el.telDetranGuincho.value = dados.detran || "";
+        if (el.telFuneraria) el.telFuneraria.value = dados.funeraria || "";
+        if (el.telPericiaIgp) el.telPericiaIgp.value = dados.pericia || "";
+        atualizarLinkTelefone(el.telDetranGuincho, el.btnLigarDetran);
+        atualizarLinkTelefone(el.telFuneraria, el.btnLigarFuneraria);
+        atualizarLinkTelefone(el.telPericiaIgp, el.btnLigarPericia);
+      }
+
+      function salvarTelefonesRegiao() {
+        const dados = {
+          detran: el.telDetranGuincho ? el.telDetranGuincho.value.trim() : "",
+          funeraria: el.telFuneraria ? el.telFuneraria.value.trim() : "",
+          pericia: el.telPericiaIgp ? el.telPericiaIgp.value.trim() : ""
+        };
+        try {
+          localStorage.setItem(TEL_REGIAO_KEY, JSON.stringify(dados));
+        } catch (e) {}
+        atualizarLinkTelefone(el.telDetranGuincho, el.btnLigarDetran);
+        atualizarLinkTelefone(el.telFuneraria, el.btnLigarFuneraria);
+        atualizarLinkTelefone(el.telPericiaIgp, el.btnLigarPericia);
+      }
+
+      function atualizarVisibilidadeAcionamentos() {
+        const temVeiculo = Array.isArray(state.veiculos) && state.veiculos.length > 0;
+        const querGuincho = Boolean(el.chkAcionarGuincho && el.chkAcionarGuincho.checked);
+        if (el.boxAcionamentoDetran) {
+          el.boxAcionamentoDetran.classList.toggle("hidden", !(temVeiculo || querGuincho));
+        }
+        const temMorte = Boolean(el.chkLocalComMorte && el.chkLocalComMorte.checked);
+        if (el.boxAcionamentoMorte) {
+          el.boxAcionamentoMorte.classList.toggle("hidden", !temMorte);
+        }
+      }
+
+      if (el.telDetranGuincho) el.telDetranGuincho.addEventListener("input", salvarTelefonesRegiao);
+      if (el.telFuneraria) el.telFuneraria.addEventListener("input", salvarTelefonesRegiao);
+      if (el.telPericiaIgp) el.telPericiaIgp.addEventListener("input", salvarTelefonesRegiao);
+      if (el.chkAcionarGuincho) el.chkAcionarGuincho.addEventListener("change", atualizarVisibilidadeAcionamentos);
+      if (el.chkLocalComMorte) el.chkLocalComMorte.addEventListener("change", atualizarVisibilidadeAcionamentos);
+      if (el.chkApfAfiancavel) el.chkApfAfiancavel.addEventListener("change", renderizarChecklistApf);
+      if (el.chkApfDrogas) el.chkApfDrogas.addEventListener("change", renderizarChecklistApf);
+      if (el.chkApfArmas) el.chkApfArmas.addEventListener("change", renderizarChecklistApf);
 
       el.origemTipo.addEventListener("change", function () {
         atualizarVisibilidadeOutros();
@@ -3081,6 +3668,7 @@ Escrivão - Carlos Lima"></textarea>
           vazio.className = "list-empty";
           vazio.textContent = "Nenhum veículo envolvido adicionado.";
           el.listaVeiculos.appendChild(vazio);
+          atualizarVisibilidadeAcionamentos();
           return;
         }
 
@@ -3136,6 +3724,7 @@ Escrivão - Carlos Lima"></textarea>
           item.appendChild(acoes);
           el.listaVeiculos.appendChild(item);
         });
+        atualizarVisibilidadeAcionamentos();
       }
 
       function adicionarOuEditarVeiculo() {
@@ -3342,7 +3931,7 @@ Escrivão - Carlos Lima"></textarea>
 
         el.resumoAtendimento.innerHTML = "";
         el.resumoAtendimento.appendChild(criarLinhaResumo("Origem", origemTexto));
-        el.resumoAtendimento.appendChild(criarLinhaResumo("N.º Registro Inicial", el.numeroOrigem.value));
+        el.resumoAtendimento.appendChild(criarLinhaResumo("N.º do BO / BA / COP", el.numeroOrigem.value));
         el.resumoAtendimento.appendChild(criarLinhaResumo("Data/Hora", el.dataHoraAtendimento.value.replace("T", " ")));
         el.resumoAtendimento.appendChild(criarLinhaResumo("Viatura", el.viaturaPrefixo.value));
         el.resumoAtendimento.appendChild(criarLinhaResumo("Local do Fato", montarTextoEnderecoCompleto()));
@@ -3404,11 +3993,6 @@ Escrivão - Carlos Lima"></textarea>
         }
 
         el.resumoChecklistEquipe.innerHTML = "";
-        el.resumoChecklistEquipe.appendChild(criarLinhaResumo("Local devidamente isolado e preservado", el.chkLocalPreservado.checked ? "Sim" : "Não"));
-        el.resumoChecklistEquipe.appendChild(criarLinhaResumo("Local prejudicado", el.chkLocalPrejudicado.checked ? "Sim" : "Não"));
-        el.resumoChecklistEquipe.appendChild(criarLinhaResumo("Perícia / IGP acionada", el.chkPericiaAcionada.checked ? "Sim" : "Não"));
-        el.resumoChecklistEquipe.appendChild(criarLinhaResumo("Coleta de vestígios", el.chkColetaVestigios.checked ? "Sim" : "Não"));
-        el.resumoChecklistEquipe.appendChild(criarLinhaResumo("Verificação de imagens", el.chkVerificacaoImagens.checked ? "Sim" : "Não"));
         el.resumoChecklistEquipe.appendChild(criarLinhaResumo("Relatório Resumo da Equipe", el.relatorioEquipe.value.trim() || "Não informado"));
 
         el.resumoHistorico.textContent = el.historicoOcorrencia.value.trim() || "Não preenchido.";
@@ -5017,7 +5601,7 @@ Escrivão - Carlos Lima"></textarea>
           const matchOrigem = bruto.match(/\b(?:BA|COP|BO)\s*(?:n[º°.]*)?\s*[:#-]?\s*([0-9./-]{4,20})/i);
           if (matchOrigem && !el.numeroOrigem.value.trim()) {
             el.numeroOrigem.value = matchOrigem[0].trim();
-            avisos.push("Registro inicial identificado: " + el.numeroOrigem.value);
+            avisos.push("N.º do BO / BA / COP identificado: " + el.numeroOrigem.value);
           }
 
           const matchVtr = bruto.match(/\b(?:VTR|Viatura|Prefixo)[\s:-]*([A-Z0-9-]{2,12})/i);
@@ -5098,11 +5682,19 @@ Escrivão - Carlos Lima"></textarea>
           renderizarVeiculos();
 
           if (avisos.length === 0) {
-            avisos.push("Nenhum dado estruturado (policiais, participantes, veículos, placas, coordenadas ou lacres) foi identificado no texto. O Histórico não foi alterado.");
+            avisos.push("Nenhum dado estruturado (policiais, participantes, veículos, placas, coordenadas ou lacres) foi identificado no texto.");
           } else {
-            avisos.push("Dados analisados e distribuídos nos campos correspondentes (o Histórico não foi alterado).");
+            avisos.push("Dados analisados e distribuídos nos campos equivalentes.");
           }
 
+          if (!arguments[1]) {
+            const enviarHistorico = window.confirm(
+              "Dados indexados nos campos equivalentes!\n\nDeseja também enviar este texto para o Histórico da Ocorrência?\n\n• OK = Enviar para o Histórico e limpar a caixa\n• Cancelar = Apenas limpar a caixa"
+            );
+            if (enviarHistorico) {
+              enviarTextoTriagemParaHistorico(bruto, avisos);
+            }
+          }
           el.triagemTexto.value = "";
         }
 
@@ -5111,8 +5703,55 @@ Escrivão - Carlos Lima"></textarea>
         renderizarTriagemAnexos(avisos);
       }
 
+      function enviarTextoTriagemParaHistorico(textoExato, avisosDestino) {
+        const historicoAtual = el.historicoOcorrencia.value.trim();
+        const candidato = historicoAtual ? (historicoAtual + "\n\n" + textoExato) : textoExato;
+        if (candidato.length <= LIMITE_HISTORICO) {
+          el.historicoOcorrencia.value = candidato;
+          avisosDestino.push("Texto exato enviado para o Histórico da Ocorrência (" + candidato.length + "/1.800 caracteres).");
+        } else {
+          const espacoRestante = Math.max(0, LIMITE_HISTORICO - (historicoAtual ? historicoAtual.length + 2 : 0));
+          let parteHist = "";
+          let parteResto = textoExato;
+          if (espacoRestante > 20) {
+            let corte = textoExato.slice(0, espacoRestante);
+            const ultEspaco = Math.max(corte.lastIndexOf("\n"), corte.lastIndexOf(" "));
+            if (ultEspaco > espacoRestante * 0.6) corte = corte.slice(0, ultEspaco);
+            parteHist = corte.trim();
+            parteResto = textoExato.slice(corte.length).trim();
+            el.historicoOcorrencia.value = historicoAtual ? (historicoAtual + "\n\n" + parteHist) : parteHist;
+          }
+          if (parteResto) {
+            const termoAtual = el.termoDeclaracao.value.trim();
+            el.termoDeclaracao.value = termoAtual ? (termoAtual + "\n\n" + parteResto) : parteResto;
+          }
+          avisosDestino.push("Texto enviado ao Histórico até o limite de 1.800 caracteres; o excedente foi transferido para o Termo de Declaração.");
+        }
+      }
+
       el.btnProcessarTriagem.addEventListener("click", function () {
-        processarTriagem([]);
+        processarTriagem([], false);
+      });
+
+      ligarSeguro("btnEnviarTriagemHistorico", function () {
+        const textoExato = el.triagemTexto.value.trim();
+        if (!textoExato) {
+          renderizarTriagemAnexos(["Digite ou cole o texto que deseja enviar para o Histórico da Ocorrência."]);
+          return;
+        }
+        const avisosHist = [];
+        enviarTextoTriagemParaHistorico(textoExato, avisosHist);
+        const indexarTambem = window.confirm(
+          "Texto enviado para o Histórico da Ocorrência!\n\nDeseja também indexar este texto nos campos equivalentes (policiais, participantes, veículos, coordenadas)?\n\n• OK = Indexar nos campos e limpar a caixa\n• Cancelar = Apenas limpar a caixa"
+        );
+        if (indexarTambem) {
+          processarTriagem(avisosHist, true);
+          return;
+        }
+        el.triagemTexto.value = "";
+        atualizarContadorHistorico();
+        salvarEstado();
+        renderizarTriagemAnexos(avisosHist);
       });
 
       ligarSeguro("btnVozTriagem", function () {
@@ -5210,22 +5849,89 @@ Escrivão - Carlos Lima"></textarea>
         limparCamposParaProximoAtendimento("Rascunho local: aguardando dados");
       });
 
+      function gerarHtmlChecklistGrupoPrint(titulo, itens, map) {
+        let out = '<div class="apf-print-group"><h3>' + titulo + '</h3><ul class="apf-print-list">';
+        itens.forEach(function (it) {
+          const ok = Boolean(map[it.id]);
+          out += '<li>' + (ok ? '&#9745; ' : '&#9744; ') + it.label + '</li>';
+        });
+        out += '</ul></div>';
+        return out;
+      }
+
+      function imprimirChecklistApf() {
+        if (!ehPrisaoEmFlagrante()) {
+          window.alert("A impressão do Checklist APF está disponível apenas para ocorrências de Prisão em Flagrante.");
+          return;
+        }
+        if (!el.printChecklistApfOnly) return;
+        const map = state.checklistApf || {};
+        const marcados = APF_ITENS_PRINCIPAIS.filter(function (it) { return Boolean(map[it.id]); }).length;
+        const numOrig = (el.numeroOrigem && el.numeroOrigem.value.trim()) || "Não informado";
+        const cond = (el.condutorNome && el.condutorNome.value.trim()) || "Não informado";
+        const dt = (el.dataHoraAtendimento && el.dataHoraAtendimento.value.trim()) || new Date().toLocaleString("pt-BR");
+
+        let corpo = '';
+        corpo += '<div class="apf-print-subtitulo">';
+        corpo += '<h2>Checklist de Documentos — Auto de Prisão em Flagrante (APF)</h2>';
+        corpo += '</div>';
+        corpo += '<div class="apf-print-meta">';
+        corpo += '<strong>N.º do BO / BA / COP:</strong> ' + numOrig.replace(/</g, "&lt;") + ' &nbsp;|&nbsp; ';
+        corpo += '<strong>Condutor:</strong> ' + cond.replace(/</g, "&lt;") + ' &nbsp;|&nbsp; ';
+        corpo += '<strong>Data/Hora:</strong> ' + dt.replace(/</g, "&lt;") + ' &nbsp;|&nbsp; ';
+        corpo += '<strong>Progresso:</strong> ' + marcados + ' / ' + APF_ITENS_PRINCIPAIS.length + ' peças principais';
+        corpo += '</div>';
+
+        corpo += gerarHtmlChecklistGrupoPrint("Peças Principais do APF", APF_ITENS_PRINCIPAIS, map);
+
+        if (el.chkApfAfiancavel && el.chkApfAfiancavel.checked) {
+          corpo += gerarHtmlChecklistGrupoPrint("Crime Afiançável (Fiança / PIX)", APF_ITENS_AFIANCAVEL, map);
+          corpo += '<div class="apf-print-meta"><strong>Obs. PIX:</strong> Para o pagamento de fiança, EXCLUSIVAMENTE com PIX, não é necessário gerar a Guia de Recolhimento de Fiança (somente em dinheiro).</div>';
+        }
+        if (el.chkApfDrogas && el.chkApfDrogas.checked) {
+          corpo += gerarHtmlChecklistGrupoPrint("Envolve Drogas / Entorpecentes", APF_ITENS_DROGAS, map);
+        }
+        if (el.chkApfArmas && el.chkApfArmas.checked) {
+          corpo += gerarHtmlChecklistGrupoPrint("Envolve Armas e Munições", APF_ITENS_ARMAS, map);
+        }
+
+        el.printChecklistApfOnly.innerHTML = corpo;
+        document.body.classList.add("printing-checklist-only");
+        window.print();
+        setTimeout(function () {
+          document.body.classList.remove("printing-checklist-only");
+        }, 1200);
+      }
+
+      if (el.btnImprimirChecklistApf) {
+        el.btnImprimirChecklistApf.addEventListener("click", imprimirChecklistApf);
+      }
+      if (el.btnImprimirChecklistApfTab4) {
+        el.btnImprimirChecklistApfTab4.addEventListener("click", imprimirChecklistApf);
+      }
+
       el.btnImprimirPdf.addEventListener("click", function () {
+        document.body.classList.remove("printing-checklist-only");
         renderizarResumoFinal();
         if (!verificarBloqueioImpressao()) return;
         window.print();
       });
 
       window.addEventListener("beforeprint", function () {
+        if (document.body.classList.contains("printing-checklist-only")) return;
         el.documentoFinal.classList.toggle("hidden", !verificarBloqueioImpressao());
       });
       window.addEventListener("afterprint", function () {
+        document.body.classList.remove("printing-checklist-only");
         el.documentoFinal.classList.remove("hidden");
       });
 
       // Inicialização exposta para rodar após captura do HTML limpo completo
       window.__AOP_INIT__ = function () {
+        carregarTelefonesRegiao();
         carregarEstado();
+        renderizarChecklistApf();
+        atualizarVisibilidadeAcionamentos();
         renderizarTriagemAnexos([]);
         atualizarAbasUI();
       };
@@ -5244,7 +5950,7 @@ Escrivão - Carlos Lima"></textarea>
             window.location.reload();
           }, { once: true });
         }
-        navigator.serviceWorker.register("./sw.js?v=28", { updateViaCache: "none" })
+        navigator.serviceWorker.register("./sw.js?v=35", { updateViaCache: "none" })
           .then(function (reg) {
             if (reg && typeof reg.update === "function") {
               reg.update().catch(function () {});
