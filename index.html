@@ -2239,6 +2239,29 @@ Escrivão - Carlos Lima"></textarea>
         }
       }
 
+      function limparCamposParaProximoAtendimento(mensagemStatus) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        const formEl = document.getElementById("aopForm");
+        if (formEl) formEl.reset();
+        state.atendimentoId = null;
+        state.etapaAtual = 1;
+        state.policiaisOcorrencia = [];
+        state.partes = [];
+        state.veiculos = [];
+        state.custodiaObjetos = [];
+        state.depoimentosExtras = [];
+        state.fotos = [];
+        state.triagemAnexos = [];
+        state.atualizadoEm = null;
+        t1Manual = false;
+        t2Manual = false;
+        sincronizarCamposParaEstado();
+        aplicarEstadoNosCampos();
+        renderizarTriagemAnexos([]);
+        atualizarAbasUI();
+        atualizarStatusPersistencia(mensagemStatus || "Rascunho local: aguardando dados");
+      }
+
       function salvarAtendimentoAtual() {
         salvarEstado();
         if (!state.atendimentoId) {
@@ -2254,11 +2277,11 @@ Escrivão - Carlos Lima"></textarea>
         }
         persistirAtendimentosSalvos();
         renderizarAtendimentosSalvos();
-        atualizarStatusPersistencia("Atendimento salvo às " + formatarHoraLocal(copia.salvoEm));
+        limparCamposParaProximoAtendimento("Atendimento salvo às " + formatarHoraLocal(copia.salvoEm) + " — pronto para o próximo");
         if (el.feedbackSalvarAtendimento) {
-          el.feedbackSalvarAtendimento.textContent = "Atendimento salvo com sucesso neste dispositivo (" + new Date().toLocaleTimeString("pt-BR") + ").";
+          el.feedbackSalvarAtendimento.textContent = "Atendimento salvo com sucesso neste dispositivo (" + new Date().toLocaleTimeString("pt-BR") + "). Todos os campos foram limpos para o próximo atendimento.";
           el.feedbackSalvarAtendimento.classList.remove("hidden");
-          setTimeout(function () { el.feedbackSalvarAtendimento.classList.add("hidden"); }, 4000);
+          setTimeout(function () { el.feedbackSalvarAtendimento.classList.add("hidden"); }, 5000);
         }
       }
 
@@ -5041,25 +5064,7 @@ Escrivão - Carlos Lima"></textarea>
         if (!window.confirm("Deseja limpar os dados da ocorrência atual e iniciar uma nova? (O efetivo de plantão e os atendimentos salvos serão mantidos.)")) {
           return;
         }
-        localStorage.removeItem(STORAGE_KEY);
-        document.getElementById("aopForm").reset();
-        state.atendimentoId = null;
-        state.etapaAtual = 1;
-        state.policiaisOcorrencia = [];
-        state.partes = [];
-        state.veiculos = [];
-        state.custodiaObjetos = [];
-        state.depoimentosExtras = [];
-        state.fotos = [];
-        state.triagemAnexos = [];
-        state.atualizadoEm = null;
-        t1Manual = false;
-        t2Manual = false;
-        sincronizarCamposParaEstado();
-        aplicarEstadoNosCampos();
-        renderizarTriagemAnexos([]);
-        atualizarAbasUI();
-        atualizarStatusPersistencia("Rascunho local: aguardando dados");
+        limparCamposParaProximoAtendimento("Rascunho local: aguardando dados");
       });
 
       el.btnImprimirPdf.addEventListener("click", function () {
