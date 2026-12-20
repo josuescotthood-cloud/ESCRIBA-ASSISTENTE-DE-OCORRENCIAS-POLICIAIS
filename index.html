@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ESCRIBA">
-  <link rel="manifest" href="manifest.json?v=35">
-  <link rel="apple-touch-icon" href="icon-192.png?v=35">
+  <link rel="manifest" href="manifest.json?v=37">
+  <link rel="apple-touch-icon" href="icon-192.png?v=37">
   <style>
     :root {
       --cor-primaria: #111827;
@@ -755,25 +755,54 @@
       }
 
       .aop-title-group h1 {
-        font-size: 0.98rem;
-        line-height: 1.22;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+        font-size: 0.96rem;
+        line-height: 1.15;
         letter-spacing: 0.4px;
         text-align: center;
       }
 
+      .aop-title-group h1 .pc-sep {
+        display: none;
+      }
+
+      .aop-title-group h1 .pc-org {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .aop-title-group h1 .pc-uf {
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #e2e8f0;
+      }
+
       .aop-title-group p,
       .aop-subtitle-app {
-        font-size: 0.76rem;
-        line-height: 1.25;
-        margin-top: 4px;
-        gap: 5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 0.68rem;
+        line-height: 1.2;
+        margin-top: 5px;
+        gap: 4px;
         text-align: center;
       }
 
       .escriba-badge {
         font-size: 0.82rem;
-        padding: 2px 7px;
-        letter-spacing: 1px;
+        padding: 2px 9px;
+        letter-spacing: 1.2px;
+      }
+
+      .escriba-sub {
+        font-size: 0.66rem;
+        line-height: 1.18;
       }
 
       .aop-flag-rs {
@@ -1364,7 +1393,7 @@
         </svg>
       </div>
       <div class="aop-title-group">
-        <h1>POLÍCIA CIVIL - RIO GRANDE DO SUL</h1>
+        <h1><span class="pc-org">POLÍCIA CIVIL</span><span class="pc-sep"> - </span><span class="pc-uf">RIO GRANDE DO SUL</span></h1>
         <p class="aop-subtitle-app"><span class="escriba-badge">ESCRIBA</span> <span class="escriba-sub">Assistente de Ocorrências Policiais</span></p>
       </div>
       <svg class="aop-flag-rs" viewBox="0 0 90 60" role="img" aria-label="Bandeira do Rio Grande do Sul" title="Rio Grande do Sul">
@@ -4736,14 +4765,14 @@ Escrivão - Carlos Lima"></textarea>
         });
       }
 
-      async function prepararImagemParaOcr(fonte, rotacaoGraus) {
+      async function prepararImagemParaOcr(fonte, rotacaoGraus, binarizar) {
         try {
           const bmp = await carregarFonteImagemOrientada(fonte);
           const ang = ((rotacaoGraus || 0) % 360 + 360) % 360;
           const origW = bmp.width || 1000;
           const origH = bmp.height || 1000;
-          const maxDim = 2000;
-          const escala = Math.min(1, maxDim / Math.max(origW, origH));
+          const maxDim = 2200;
+          const escala = Math.min(1.5, maxDim / Math.max(origW, origH));
           const w = Math.max(1, Math.round(origW * escala));
           const h = Math.max(1, Math.round(origH * escala));
           const swap = ang === 90 || ang === 270;
@@ -4753,6 +4782,8 @@ Escrivão - Carlos Lima"></textarea>
           canvas.width = cw;
           canvas.height = ch;
           const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, cw, ch);
           ctx.save();
           ctx.translate(cw / 2, ch / 2);
           if (ang !== 0) ctx.rotate((ang * Math.PI) / 180);
@@ -4763,13 +4794,34 @@ Escrivão - Carlos Lima"></textarea>
           }
           const imgData = ctx.getImageData(0, 0, cw, ch);
           const d = imgData.data;
-          const fator = 1.35;
-          for (let k = 0; k < d.length; k += 4) {
-            const cinza = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
-            const ajustado = Math.max(0, Math.min(255, (cinza - 128) * fator + 128));
-            d[k] = ajustado;
-            d[k + 1] = ajustado;
-            d[k + 2] = ajustado;
+
+          if (binarizar) {
+            // Binarização adaptativa por média local simples (limpa fundo colorido de CNH/RG e reflexos)
+            const totalPx = cw * ch;
+            const grays = new Uint8Array(totalPx);
+            let soma = 0;
+            for (let k = 0, p = 0; k < d.length; k += 4, p += 1) {
+              const g = Math.round(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]);
+              grays[p] = g;
+              soma += g;
+            }
+            const mediaGlobal = soma / Math.max(1, totalPx);
+            const limiar = Math.max(70, Math.min(195, mediaGlobal * 0.88));
+            for (let k = 0, p = 0; k < d.length; k += 4, p += 1) {
+              const val = grays[p] < limiar ? 0 : 255;
+              d[k] = val;
+              d[k + 1] = val;
+              d[k + 2] = val;
+            }
+          } else {
+            const fator = 1.45;
+            for (let k = 0; k < d.length; k += 4) {
+              const cinza = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+              const ajustado = Math.max(0, Math.min(255, (cinza - 128) * fator + 128));
+              d[k] = ajustado;
+              d[k + 1] = ajustado;
+              d[k + 2] = ajustado;
+            }
           }
           ctx.putImageData(imgData, 0, 0);
           return canvas.toDataURL("image/png");
@@ -4783,10 +4835,10 @@ Escrivão - Carlos Lima"></textarea>
         let pts = 0;
         const dados = extrairDadosDocumentoIdentidade(txt);
         if (dados.length > 0) {
-          if (dados[0].nome && !dados[0].nome.startsWith("Não identificado")) pts += 50;
+          if (dados[0].nome && !dados[0].nome.startsWith("Não identificado")) pts += 55;
           if (dados[0].doc) pts += 40;
         }
-        if (/\b(?:HABILITA[ÇC][ÃA]O|CNH|DETRAN|SENATRAN|DENATRAN|IDENTIDADE|REGISTRO\s+GERAL|FILIA[ÇC][ÃA]O|NOME|CPF)\b/i.test(txt)) {
+        if (/\b(?:HABILITA[ÇC][ÃA]O|CNH|DETRAN|SENATRAN|DENATRAN|IDENTIDADE|REGISTRO\s+GERAL|FILIA[ÇC][ÃA]O|N[O0]ME|CPF)\b/i.test(txt)) {
           pts += 20;
         }
         if (/\d{3}[.\s]?\d{3}[.\s]?\d{3}[\-.]?\d{2}/.test(normalizarDigitosOcr(txt))) {
@@ -4802,7 +4854,7 @@ Escrivão - Carlos Lima"></textarea>
           ? rotacoesPersonalizadas
           : [0, 90, 270, 180];
 
-        // 1. Tenta API nativa TextDetector na orientação original primeiro
+        // 1. Tenta API nativa TextDetector apenas se extrair Nome + CPF/RG completos (>= 95 pts)
         if ("TextDetector" in window && rotacoes[0] === 0) {
           try {
             const detector = new window.TextDetector();
@@ -4811,14 +4863,14 @@ Escrivão - Carlos Lima"></textarea>
             if (typeof bmp.close === "function") { try { bmp.close(); } catch (eC) {} }
             if (Array.isArray(blocos) && blocos.length > 0) {
               const txtNat = blocos.map(function (b) { return b.rawValue || ""; }).filter(Boolean).join("\n").trim();
-              if (pontuarTextoDocumentoOcr(txtNat) >= 60) {
+              if (pontuarTextoDocumentoOcr(txtNat) >= 95) {
                 return { texto: txtNat, metodo: "Leitor Nativo", erro: "" };
               }
             }
           } catch (eNat) {}
         }
 
-        // 2. Tenta Tesseract.js v5 testando orientação (0°, 90°, 270°, 180°) até achar leitura válida do documento
+        // 2. Tenta Tesseract.js v5 testando orientação e filtro de binarização até achar Nome + Documento válidos
         const cdns = [
           "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
           "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
@@ -4845,7 +4897,7 @@ Escrivão - Carlos Lima"></textarea>
                 if (r > 0) {
                   mostrarProgressoTriagem("Ajustando orientação (" + ang + "°) para ler '" + nomeArquivo + "'...");
                 }
-                const imgOcr = await prepararImagemParaOcr(fileOrDataUrl, ang);
+                const imgOcr = await prepararImagemParaOcr(fileOrDataUrl, ang, false);
                 if (!imgOcr) continue;
                 const res = await worker.recognize(imgOcr);
                 const txt = (res && res.data && res.data.text) ? res.data.text.trim() : "";
@@ -4856,8 +4908,24 @@ Escrivão - Carlos Lima"></textarea>
                   melhorAng = ang;
                 }
                 // Se já encontrou Nome + CPF/RG com clareza, encerra imediatamente
-                if (pts >= 90) break;
+                if (pts >= 95) break;
               }
+
+              // Se ainda não atingiu Nome + Documento completos, tenta limpeza de fundo (binarização) no melhor ângulo
+              if (melhorPontos < 95) {
+                mostrarProgressoTriagem("Aplicando realce de contraste para '" + nomeArquivo + "'...");
+                const imgBin = await prepararImagemParaOcr(fileOrDataUrl, melhorAng, true);
+                if (imgBin) {
+                  const resBin = await worker.recognize(imgBin);
+                  const txtBin = (resBin && resBin.data && resBin.data.text) ? resBin.data.text.trim() : "";
+                  const ptsBin = pontuarTextoDocumentoOcr(txtBin);
+                  if (ptsBin > melhorPontos) {
+                    melhorPontos = ptsBin;
+                    melhorTexto = txtBin;
+                  }
+                }
+              }
+
               await worker.terminate();
               worker = null;
               if (melhorTexto) {
@@ -4951,18 +5019,46 @@ Escrivão - Carlos Lima"></textarea>
         return filtrados.join(" ").trim();
       }
 
+      function validarCpfMatematico(cpf) {
+        const s = String(cpf || "").replace(/\D/g, "");
+        if (s.length !== 11) return false;
+        if (/^(\d)\1{10}$/.test(s)) return false;
+        let soma = 0;
+        for (let i = 0; i < 9; i += 1) soma += parseInt(s.charAt(i), 10) * (10 - i);
+        let resto = (soma * 10) % 11;
+        if (resto === 10) resto = 0;
+        if (resto !== parseInt(s.charAt(9), 10)) return false;
+        soma = 0;
+        for (let i = 0; i < 10; i += 1) soma += parseInt(s.charAt(i), 10) * (11 - i);
+        resto = (soma * 10) % 11;
+        if (resto === 10) resto = 0;
+        return resto === parseInt(s.charAt(10), 10);
+      }
+
+      function removerAcentosUpper(str) {
+        return String(str || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toUpperCase();
+      }
+
       function extrairDadosDocumentoIdentidade(texto) {
         const resultados = [];
         if (!texto) return resultados;
         const linhas = texto.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
 
-        // Rejeita se qualquer parte da linha/candidato contiver palavras típicas de cabeçalho/campo de RG ou CNH
-        const rxPalavraDocumento = /\b(?:FILIA[ÇC][ÃA]O|DATA|NASCIMENTO|NATURALIDADE|DOC(?:UMENTO)?|IDENTIDADE|CPF|RG|CNH|ASSINATURA|V[ÁA]LIDA|VALIDADE|OBSERVA[ÇC][ÕO]ES|REP[ÚU]BLICA|ESTADO|MINIST[ÉE]RIO|SECRETARIA|CARTEIRA|REGISTRO|NACIONAL|HABILITA[ÇC][ÃA]|PERM(?:ISS[ÃA]O)?|CAT(?:EGORIA)?|LOCAL|EMISS[ÃA]O|EXPEDI[ÇC][ÃA]O|FEDERATIVA|BRASIL|INSTITUTO|GERAL|PER[ÍI]CIAS|DETRAN|SENATRAN|DENATRAN|CONTRAN|SSP|SESP|INFRAESTRUTURA|TRANSPORTES|PROIBIDO|PLASTIFICAR|TITULAR|PORTADOR|ELEITOR|PIS|PASEP|SOBRENOME|SOCIAL|TERRIT[ÓO]RIO|VIA|DRIVER|LICENSE|PERMISO|CONDUCCION|GOVERNO|SEGURAN[ÇC]A|POL[ÍI]CIA|CIVIL|FEDERAL|ESTADUAL|[ÓO]RG[ÃA]O|EMISSOR)\b/i;
+        // Bloqueio rigoroso + radicais tolerantes a falhas de OCR (evita "Secretaria de Segurança Pública", etc.)
+        const rxPalavraDocumento = /\b(?:FILIA[ÇC][ÃA]O|DATA|NASCIMENTO|NATURALIDADE|DOC(?:UMENTO)?|IDENTIDADE|CPF|RG|CNH|ASSINATURA|V[ÁA]LIDA|VALIDADE|OBSERVA[ÇC][ÕO]ES|REP[ÚU]BLICA|ESTADO|MINIST[ÉE]RIO|SECRETARIA|CARTEIRA|REGISTRO|NACIONAL|HABILITA[ÇC][ÃA]|PERM(?:ISS[ÃA]O)?|CAT(?:EGORIA)?|LOCAL|EMISS[ÃA]O|EXPEDI[ÇC][ÃA]O|FEDERATIVA|BRASIL|INSTITUTO|GERAL|PER[ÍI]CIAS|DETRAN|SENATRAN|DENATRAN|CONTRAN|SSP|SESP|INFRAESTRUTURA|TRANSPORTES|PROIBIDO|PLASTIFICAR|TITULAR|PORTADOR|ELEITOR|PIS|PASEP|SOBRENOME|SOCIAL|TERRIT[ÓO]RIO|VIA|DRIVER|LICENSE|PERMISO|CONDUCCION|GOVERNO|SEGURAN[ÇC]A|P[ÚU]BLICA|POL[ÍI]CIA|CIVIL|FEDERAL|ESTADUAL|[ÓO]RG[ÃA]O|EMISSOR|DEPARTAMENTO|DIRETORIA|DELEGACIA|JUSTI[ÇC]A|DEFESA|CIDADANIA)\b/i;
+        const rxRaizesInstitucionais = /(?:SECR[EI]T|SEGUR|PUBL[IL]C|MINIST|TRANSP|FEDERAT|INSTIT|PERIC|REPUBLIC|GOVERN|ESTADU|NACION|IDENTID|HABILIT|REGISTR|FILIAC|NASCIM|NATURAL|VALIDAD|EMISSA|EXPEDIC|ASSINAT|OBSERV|INFRAEST|PLASTIF|PROIBID|DETRAN|SENATR|DENATR|CONTR|POLIC|CARTEIR|DOCUMENT|CATEGOR|PERMISS|TERRITOR|ELEITOR|SOBRENOM|PORTAD|TITULAR|DEPARTAM|DELEGAC)/;
         const rxOrgaos = /\s+(?:SSP|IGP|PC|IFP|SESP|DETRAN|SJS|DIC|DGPC|SDS|SEJUSP|IIPR|IML|PM|RS|SC|PR|SP|RJ|MG|BA|GO|DF|ES|PE|CE|PA|AM|MT|MS|MA|PB|RN|AL|SE|PI|TO|RO|AC|AP|RR|BR)(?:\s*\/\s*[A-Z]{2})?\b/i;
 
         function ehNomeValidoDocumento(cand) {
           if (!cand) return false;
           if (rxPalavraDocumento.test(cand)) return false;
+          const semAcento = removerAcentosUpper(cand);
+          if (rxRaizesInstitucionais.test(semAcento)) return false;
+          // Evita frases institucionais com preposições típicas sem nome próprio válido
+          if (/\b(?:DE|DA|DO)\s+(?:SEGURAN|SAUDE|JUSTICA|DEFESA|FAZENDA|POLICIA|ESTADO|BRASIL)/.test(semAcento)) return false;
           const palavras = cand.split(/\s+/).filter(Boolean);
           if (palavras.length < 2 || palavras.length > 7) return false;
           const palavrasReais = palavras.filter(function (p) { return p.length >= 2; });
@@ -4976,14 +5072,22 @@ Escrivão - Carlos Lima"></textarea>
         let cpfNumeros = "";
         let rgNumeros = "";
 
-        // 1. Busca CPF global -> SOMENTE os 11 números (aceita ponto, vírgula, espaço, hífen, barra)
+        // 1. Busca CPF global validado matematicamente (evita confundir com código de registro da CNH)
         const textoNorm = normalizarDigitosOcr(texto);
-        const mCpf = textoNorm.match(/\b(\d{3}[.,\s]?\d{3}[.,\s]?\d{3}[\-.,\/\s]?\d{2})\b/);
-        if (mCpf) {
+        const rxCpfGlobal = /\b(\d{3}[.,\s]?\d{3}[.,\s]?\d{3}[\-.,\/\s]?\d{2})\b/g;
+        let mCpf;
+        let cpfFallback = "";
+        while ((mCpf = rxCpfGlobal.exec(textoNorm)) !== null) {
           const dig = mCpf[1].replace(/\D/g, "");
-          if (dig.length === 11) {
+          if (dig.length !== 11) continue;
+          if (validarCpfMatematico(dig)) {
             cpfNumeros = dig;
+            break;
           }
+          if (!cpfFallback) cpfFallback = dig;
+        }
+        if (!cpfNumeros && cpfFallback && /\bCPF\b/i.test(texto)) {
+          cpfNumeros = cpfFallback;
         }
 
         // 2. Busca RG / Registro Geral / Identidade / CNH -> SOMENTE números
@@ -5015,9 +5119,9 @@ Escrivão - Carlos Lima"></textarea>
             }
           }
 
-          // 3. Busca NOME (inclui CNH "2 e 1 NOME E SOBRENOME", "2.1 NOME", "NOME COMPLETO", "NOME")
-          if (!nomeEncontrado && /\b(?:NOME(?:\s+COMPLETO|\s+E\s+SOBRENOME|\s+SOCIAL)?|(?:2\s*[e.&]?\s*1|2)\s*NOME(?:\s+E\s+SOBRENOME)?)\b/i.test(l) && !/M[ÃA]E|PAI|GENITOR|FILIA[ÇC][ÃA]O/i.test(l)) {
-            const mNomeMesma = l.match(/(?:NOME(?:\s+COMPLETO|\s+E\s+SOBRENOME|\s+SOCIAL)?|(?:2\s*[e.&]?\s*1|2)\s*NOME(?:\s+E\s+SOBRENOME)?)\s*[:\-]?\s*(.+)$/i);
+          // 3. Busca NOME (tolera falhas de OCR como N0ME e formatos de CNH)
+          if (!nomeEncontrado && /\b(?:N[O0]ME(?:\s+C[O0]MPLET[O0]|\s+E\s+S[O0]BREN[O0]ME|\s+S[O0]CIAL)?|(?:2\s*[e.&]?\s*1|2)\s*N[O0]ME(?:\s+E\s+S[O0]BREN[O0]ME)?)\b/i.test(l) && !/M[ÃA]E|PAI|GENITOR|FILIA[ÇC][ÃA]O/i.test(l)) {
+            const mNomeMesma = l.match(/(?:N[O0]ME(?:\s+C[O0]MPLET[O0]|\s+E\s+S[O0]BREN[O0]ME|\s+S[O0]CIAL)?|(?:2\s*[e.&]?\s*1|2)\s*N[O0]ME(?:\s+E\s+S[O0]BREN[O0]ME)?)\s*[:\-]?\s*(.+)$/i);
             if (mNomeMesma) {
               const candNome = limparRuidoNomeOcr(mNomeMesma[1]);
               if (ehNomeValidoDocumento(candNome)) {
@@ -5036,6 +5140,24 @@ Escrivão - Carlos Lima"></textarea>
           }
         }
 
+        // 3b. Âncora pela FILIAÇÃO: no RG e na CNH o nome do titular fica logo acima de "FILIAÇÃO"
+        if (!nomeEncontrado) {
+          for (let i = 0; i < linhas.length; i += 1) {
+            if (/FILIA[ÇC][ÃA]O|FILIAC/i.test(removerAcentosUpper(linhas[i]))) {
+              for (let back = 1; back <= 3 && (i - back) >= 0; back += 1) {
+                const linhaAcima = linhas[i - back];
+                if (rxPalavraDocumento.test(linhaAcima)) continue;
+                const candAcima = limparRuidoNomeOcr(linhaAcima.replace(/[^A-ZÀ-Ú\s]/g, " "));
+                if (ehNomeValidoDocumento(candAcima)) {
+                  nomeEncontrado = candAcima;
+                  break;
+                }
+              }
+              if (nomeEncontrado) break;
+            }
+          }
+        }
+
         // 4. Fallback para RG/CNH quando o rótulo falhou no OCR (funciona COM OU SEM CPF detectado)
         if (!rgNumeros) {
           const semDatasGlobal = textoNorm.replace(/\b\d{2}[\/\-.]\d{2}[\/\-.]\d{2,4}\b/g, " ");
@@ -5050,13 +5172,11 @@ Escrivão - Carlos Lima"></textarea>
           }
         }
 
-        // 5. Fallback de nome em documentos caso o rótulo "NOME" tenha falhado no OCR
-        // Exige linha majoritariamente em MAIÚSCULAS sem palavras de cabeçalho de CNH/RG
+        // 5. Fallback de nome em documentos caso o rótulo "NOME" e "FILIAÇÃO" tenham falhado no OCR
         if (!nomeEncontrado && (cpfNumeros || rgNumeros)) {
           for (let j = 0; j < linhas.length; j += 1) {
             const linhaOrig = linhas[j];
             if (rxPalavraDocumento.test(linhaOrig)) continue;
-            // Ignora linhas com letra minúscula isolada no meio (ex: "TOSA f ...")
             if (/\s[a-zà-ú]\s/.test(linhaOrig)) continue;
             const cand = limparRuidoNomeOcr(linhaOrig.replace(/[^A-ZÀ-Ú\s]/g, " "));
             if (ehNomeValidoDocumento(cand)) {
@@ -5950,7 +6070,7 @@ Escrivão - Carlos Lima"></textarea>
             window.location.reload();
           }, { once: true });
         }
-        navigator.serviceWorker.register("./sw.js?v=35", { updateViaCache: "none" })
+        navigator.serviceWorker.register("./sw.js?v=37", { updateViaCache: "none" })
           .then(function (reg) {
             if (reg && typeof reg.update === "function") {
               reg.update().catch(function () {});
