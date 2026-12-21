@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ESCRIBA">
-  <link rel="manifest" href="manifest.json?v=41">
-  <link rel="apple-touch-icon" href="icon-192.png?v=41">
+  <link rel="manifest" href="manifest.json?v=44">
+  <link rel="apple-touch-icon" href="icon-192.png?v=44">
   <style>
     :root {
       --cor-primaria: #111827;
@@ -517,43 +517,63 @@
       border: 1.5px dashed #1351b4;
       border-radius: 8px;
       background: #f8faff;
-      text-align: left !important;
+      text-align: center !important;
       page-break-inside: avoid;
     }
 
+    #documentoFinal .govbr-assinatura-grid,
     .govbr-assinatura-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 20px;
       margin-top: 8px;
+      text-align: center !important;
     }
 
+    #documentoFinal .govbr-assinatura-item,
     .govbr-assinatura-item {
+      flex: 0 1 320px;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-end;
       text-align: center !important;
       padding-top: 4px;
       page-break-inside: avoid;
     }
 
+    #documentoFinal .govbr-espaco-selo,
     .govbr-espaco-selo {
       width: 100%;
-      min-height: 62px;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center !important;
       font-size: 0.72rem;
       color: #64748b;
       font-style: italic;
     }
 
-    .govbr-linha-assinatura {
+    #documentoFinal .govbr-linha-assinatura,
+    #documentoFinal .govbr-linha-assinatura div,
+    .govbr-linha-assinatura,
+    .govbr-linha-assinatura div {
       width: 100%;
       max-width: 340px;
+      margin: 0 auto;
+      text-align: center !important;
+    }
+
+    #documentoFinal .govbr-linha-assinatura,
+    .govbr-linha-assinatura {
       border-top: 1.5px solid #1e293b;
       padding-top: 6px;
-      text-align: center !important;
     }
 
     body.dark-mode .govbr-assinatura-box {
@@ -566,19 +586,7 @@
       border-top-color: #94a3b8;
     }
 
-    @media print {
-      .govbr-assinatura-box {
-        background: #ffffff !important;
-        border: 1px dashed #64748b !important;
-      }
-      .govbr-espaco-selo {
-        min-height: 64px !important;
-        color: #94a3b8 !important;
-      }
-      .govbr-linha-assinatura {
-        border-top: 1.5px solid #000000 !important;
-      }
-    }
+
 
     .checkbox-grid {
       display: grid;
@@ -1444,6 +1452,64 @@
         text-align: justify !important;
       }
 
+      #documentoFinal .govbr-assinatura-box,
+      .govbr-assinatura-box {
+        background: #ffffff !important;
+        border: 1px dashed #64748b !important;
+        padding: 12px 14px !important;
+        text-align: center !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      #documentoFinal .govbr-assinatura-grid,
+      .govbr-assinatura-grid {
+        display: block !important;
+        width: 100% !important;
+        text-align: center !important;
+        margin-top: 8px !important;
+      }
+
+      #documentoFinal .govbr-assinatura-item,
+      .govbr-assinatura-item {
+        display: inline-block !important;
+        vertical-align: bottom !important;
+        width: 280px !important;
+        max-width: 100% !important;
+        margin: 8px 14px 4px 14px !important;
+        text-align: center !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      #documentoFinal .govbr-espaco-selo,
+      .govbr-espaco-selo {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        min-height: 64px !important;
+        color: #94a3b8 !important;
+        text-align: center !important;
+      }
+
+      #documentoFinal .govbr-linha-assinatura,
+      #documentoFinal .govbr-linha-assinatura div,
+      .govbr-linha-assinatura,
+      .govbr-linha-assinatura div {
+        display: block !important;
+        width: 100% !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        text-align: center !important;
+      }
+
+      #documentoFinal .govbr-linha-assinatura,
+      .govbr-linha-assinatura {
+        border-top: 1.5px solid #000000 !important;
+        padding-top: 6px !important;
+      }
+
       #printChecklistApfOnly {
         display: none !important;
       }
@@ -1750,10 +1816,23 @@
             Cadastre, edite ou exclua o efetivo do plantão (salvo permanentemente neste navegador mesmo ao limpar a ocorrência).
           </p>
 
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label for="delegadoResponsavelPlantao">Delegado(a) Responsável pelo Plantão (Editável)</label>
+            <input type="text" id="delegadoResponsavelPlantao" placeholder="Ex.: Del. Pol. Nome Completo (salvo automaticamente e editável a qualquer momento)">
+          </div>
+
           <div class="form-grid-3" style="margin-bottom: 10px;">
             <div class="form-group" style="margin-bottom: 0;">
               <label for="plantaoCargo">Cargo</label>
-              <input type="text" id="plantaoCargo" placeholder="Ex.: Escrivão de Polícia">
+              <select id="plantaoCargo">
+                <option value="">Selecione o cargo...</option>
+                <option value="Delegado (a)">Delegado (a)</option>
+                <option value="Comissário (a)">Comissário (a)</option>
+                <option value="Escrivão (a)">Escrivão (a)</option>
+                <option value="Inspetor (a)">Inspetor (a)</option>
+                <option value="Outros">Outros (edição manual)</option>
+              </select>
+              <input type="text" id="plantaoCargoOutros" class="hidden" placeholder="Digite o cargo manualmente" style="margin-top: 6px;">
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label for="plantaoNome">Nome</label>
@@ -2589,6 +2668,7 @@ Escrivão - Carlos Lima"></textarea>
     (function () {
       const STORAGE_KEY = "aop_ocorrencia_rascunho_v3";
       const PLANTAO_KEY = "aop_efetivo_plantao_v1";
+      const DELEGADO_PLANTAO_KEY = "aop_delegado_plantao_v1";
       const SALVOS_KEY = "aop_atendimentos_salvos_v1";
       const TEL_REGIAO_KEY = "escriba_telefones_regiao_v1";
       const LIMITE_HISTORICO = 1800;
@@ -2698,7 +2778,9 @@ Escrivão - Carlos Lima"></textarea>
         btnAddPolicial: document.getElementById("btnAddPolicial"),
         listaPoliciaisOcorrencia: document.getElementById("listaPoliciaisOcorrencia"),
 
+        delegadoResponsavelPlantao: document.getElementById("delegadoResponsavelPlantao"),
         plantaoCargo: document.getElementById("plantaoCargo"),
+        plantaoCargoOutros: document.getElementById("plantaoCargoOutros"),
         plantaoNome: document.getElementById("plantaoNome"),
         plantaoMatricula: document.getElementById("plantaoMatricula"),
         btnAddPlantao: document.getElementById("btnAddPlantao"),
@@ -3074,6 +3156,13 @@ Escrivão - Carlos Lima"></textarea>
         } catch (err) {
           efetivoPlantao = [];
         }
+
+        try {
+          const delSalvo = localStorage.getItem(DELEGADO_PLANTAO_KEY);
+          if (el.delegadoResponsavelPlantao && delSalvo !== null) {
+            el.delegadoResponsavelPlantao.value = delSalvo;
+          }
+        } catch (errDel) {}
 
         carregarAtendimentosSalvos();
 
@@ -3718,7 +3807,27 @@ Escrivão - Carlos Lima"></textarea>
           btnEditar.className = "btn btn-secondary btn-sm";
           btnEditar.textContent = "Editar";
           btnEditar.addEventListener("click", function () {
-            el.plantaoCargo.value = pol.cargo || "";
+            const cargosPadrao = ["Delegado (a)", "Comissário (a)", "Escrivão (a)", "Inspetor (a)"];
+            const cargoAtual = (pol.cargo || "").trim();
+            if (cargosPadrao.indexOf(cargoAtual) >= 0) {
+              el.plantaoCargo.value = cargoAtual;
+              if (el.plantaoCargoOutros) {
+                el.plantaoCargoOutros.value = "";
+                el.plantaoCargoOutros.classList.add("hidden");
+              }
+            } else if (cargoAtual) {
+              el.plantaoCargo.value = "Outros";
+              if (el.plantaoCargoOutros) {
+                el.plantaoCargoOutros.value = cargoAtual;
+                el.plantaoCargoOutros.classList.remove("hidden");
+              }
+            } else {
+              el.plantaoCargo.value = "";
+              if (el.plantaoCargoOutros) {
+                el.plantaoCargoOutros.value = "";
+                el.plantaoCargoOutros.classList.add("hidden");
+              }
+            }
             el.plantaoNome.value = pol.nome || "";
             el.plantaoMatricula.value = pol.matricula || "";
             editandoPlantaoIndex = idx;
@@ -3750,11 +3859,15 @@ Escrivão - Carlos Lima"></textarea>
       }
 
       function adicionarOuEditarPlantao() {
-        const cargo = el.plantaoCargo.value.trim();
+        const cargoSel = el.plantaoCargo.value.trim();
+        const cargo = cargoSel === "Outros"
+          ? (el.plantaoCargoOutros ? el.plantaoCargoOutros.value.trim() : "")
+          : cargoSel;
         const nome = el.plantaoNome.value.trim();
         const matricula = el.plantaoMatricula.value.trim();
         if (!cargo || !nome) {
           window.alert("Informe Cargo e Nome para salvar no efetivo de plantão.");
+          if (!cargo && cargoSel === "Outros" && el.plantaoCargoOutros) el.plantaoCargoOutros.focus();
           return;
         }
         const registro = { cargo: cargo, nome: nome, matricula: matricula };
@@ -3766,6 +3879,10 @@ Escrivão - Carlos Lima"></textarea>
           efetivoPlantao.push(registro);
         }
         el.plantaoCargo.value = "";
+        if (el.plantaoCargoOutros) {
+          el.plantaoCargoOutros.value = "";
+          el.plantaoCargoOutros.classList.add("hidden");
+        }
         el.plantaoNome.value = "";
         el.plantaoMatricula.value = "";
         salvarPlantao();
@@ -3808,6 +3925,22 @@ Escrivão - Carlos Lima"></textarea>
           el.btnAddPolicial.textContent = "+ Adicionar";
           renderizarPoliciaisOcorrencia();
           salvarEstado();
+        });
+      }
+      if (el.plantaoCargo) {
+        el.plantaoCargo.addEventListener("change", function () {
+          const ehOutros = el.plantaoCargo.value === "Outros";
+          if (el.plantaoCargoOutros) {
+            el.plantaoCargoOutros.classList.toggle("hidden", !ehOutros);
+            if (ehOutros) el.plantaoCargoOutros.focus();
+          }
+        });
+      }
+      if (el.delegadoResponsavelPlantao) {
+        el.delegadoResponsavelPlantao.addEventListener("input", function () {
+          try {
+            localStorage.setItem(DELEGADO_PLANTAO_KEY, el.delegadoResponsavelPlantao.value);
+          } catch (errDelSave) {}
         });
       }
       el.btnAddPlantao.addEventListener("click", adicionarOuEditarPlantao);
@@ -4308,6 +4441,8 @@ Escrivão - Carlos Lima"></textarea>
         }).join("; ");
 
         el.resumoAtendimento.appendChild(criarLinhaResumo("Policiais / Agentes na Ocorrência (BM / Atendimento Inicial)", listaPolOcorrenciaTexto || "Não informado"));
+        const delRespTexto = el.delegadoResponsavelPlantao ? el.delegadoResponsavelPlantao.value.trim() : "";
+        el.resumoAtendimento.appendChild(criarLinhaResumo("Delegado(a) Responsável (Plantão)", delRespTexto || "Não informado"));
         el.resumoAtendimento.appendChild(criarLinhaResumo("Equipe Policial de Plantão (PC)", listaPlantaoTexto || "Não cadastrada no plantão"));
 
         el.resumoPartesCustodia.innerHTML = "";
@@ -6727,7 +6862,7 @@ Escrivão - Carlos Lima"></textarea>
             window.location.reload();
           }, { once: true });
         }
-        navigator.serviceWorker.register("./sw.js?v=41", { updateViaCache: "none" })
+        navigator.serviceWorker.register("./sw.js?v=44", { updateViaCache: "none" })
           .then(function (reg) {
             if (reg && typeof reg.update === "function") {
               reg.update().catch(function () {});
