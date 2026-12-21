@@ -1,10 +1,10 @@
-const CACHE_NAME = "escriba-pwa-v37";
+const CACHE_NAME = "escriba-pwa-v40";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=37",
-  "./icon-192.png?v=37",
-  "./icon-512.png?v=37"
+  "./manifest.json?v=40",
+  "./icon-192.png?v=40",
+  "./icon-512.png?v=40"
 ];
 
 self.addEventListener("install", function (event) {
@@ -22,9 +22,10 @@ self.addEventListener("activate", function (event) {
       return Promise.all(
         keys.filter(function (k) { return k !== CACHE_NAME; }).map(function (k) { return caches.delete(k); })
       );
+    }).then(function () {
+      return self.clients.claim();
     })
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", function (event) {
