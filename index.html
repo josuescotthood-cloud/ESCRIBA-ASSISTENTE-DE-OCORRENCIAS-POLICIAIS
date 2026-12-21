@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ESCRIBA">
-  <link rel="manifest" href="manifest.json?v=44">
-  <link rel="apple-touch-icon" href="icon-192.png?v=44">
+  <link rel="manifest" href="manifest.json?v=46">
+  <link rel="apple-touch-icon" href="icon-192.png?v=46">
   <style>
     :root {
       --cor-primaria: #111827;
@@ -850,6 +850,81 @@
       text-transform: uppercase;
       color: var(--cor-primaria);
       margin-bottom: 8px;
+    }
+
+    /* Medidor de Armazenamento Local e Modal de Recorte OCR */
+    .storage-meter-box {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .storage-meter-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .storage-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: #15803d;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    body.dark-mode .storage-meter-box {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    body.dark-mode .storage-meter-bar {
+      background: #334155;
+    }
+    .crop-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .crop-modal-overlay.hidden {
+      display: none !important;
+    }
+    .crop-modal-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      max-width: 680px;
+      width: 100%;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 92vh;
+      overflow: auto;
+    }
+    body.dark-mode .crop-modal-card {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .crop-canvas-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      background: #0f172a;
+      border-radius: 6px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #cropOcrCanvas {
+      max-width: 100%;
+      max-height: 60vh;
+      cursor: crosshair;
+      display: block;
     }
 
     /* Rodapé Desenvolvedor */
@@ -1721,7 +1796,10 @@
 
             <div class="form-group">
               <label for="dataHoraAtendimento">Data e Hora do Atendimento</label>
-              <input type="datetime-local" id="dataHoraAtendimento" name="dataHoraAtendimento">
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <input type="datetime-local" id="dataHoraAtendimento" name="dataHoraAtendimento" style="flex: 1; min-width: 0;">
+                <button type="button" id="btnAgoraDataHora" class="btn btn-secondary btn-sm" style="white-space: nowrap;" title="Preencher com data e hora atuais">🕒 Agora</button>
+              </div>
             </div>
 
             <div class="form-group">
@@ -2158,6 +2236,7 @@ Escrivão - Carlos Lima"></textarea>
               <label for="historicoOcorrencia">Relato Objetivo (Máximo 1.800 caracteres) <span class="required-mark">*</span></label>
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               <button type="button" id="btnVozHistorico" class="btn btn-voice">Ditado por Voz</button>
+              <button type="button" id="btnModeloHistorico" class="btn btn-secondary btn-sm" title="Inserir roteiro-guia conforme o tipo de ocorrência">📋 Roteiro Padrão</button>
               <button type="button" id="btnCorrigirHistorico" class="btn btn-secondary btn-sm" title="Alinhar, suprimir linhas em branco e corrigir pontuação">✨ Corrigir Texto</button>
               <button type="button" id="btnEditarHistorico" class="btn btn-secondary btn-sm">Editar</button>
               <button type="button" id="btnLimparHistorico" class="btn btn-secondary btn-sm">Limpar</button>
@@ -2396,6 +2475,8 @@ Escrivão - Carlos Lima"></textarea>
             <label for="importarJsonInput" class="btn btn-secondary" style="margin: 0; cursor: pointer;">Importar Backup (.json)</label>
             <input type="file" id="importarJsonInput" accept=".json" class="hidden">
             <button type="button" id="btnLimparRascunho" class="btn btn-danger">Limpar / Novo</button>
+            <button type="button" id="btnCopiarOcorrenciaCompleta" class="btn btn-copy">📋 Copiar Ocorrência Completa</button>
+            <button type="button" id="btnCompartilharCelular" class="btn btn-secondary">📲 Compartilhar</button>
             <button type="button" id="btnImprimirChecklistApfTab4" class="btn btn-secondary hidden">📄 PDF Checklist APF</button>
             <button type="button" id="btnImprimirPdf" class="btn btn-primary">Imprimir / Gerar PDF</button>
           </div>
@@ -2405,6 +2486,14 @@ Escrivão - Carlos Lima"></textarea>
         <div class="section-box no-print" style="margin-top: 20px;">
           <div class="field-toolbar" style="margin-bottom: 10px;">
             <h3 style="margin-bottom: 0;">Atendimentos Salvos Neste Dispositivo</h3>
+            <button type="button" id="btnLimparFotosAntigas" class="btn btn-secondary btn-sm" title="Remove apenas as fotos dos atendimentos salvos para liberar espaço, mantendo todos os textos">🧹 Limpar Fotos dos Salvos</button>
+          </div>
+          <div id="painelArmazenamentoLocal" class="storage-meter-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.82rem;font-weight:600;">
+              <span id="storageMeterTexto">Armazenamento local: calculando...</span>
+              <span id="storageMeterContagem" style="color:var(--cor-texto-suave);font-weight:500;"></span>
+            </div>
+            <div class="storage-meter-bar"><div id="storageMeterFill" class="storage-meter-fill"></div></div>
           </div>
           <div id="listaAtendimentosSalvos" class="list-container">
             <p class="list-empty">Nenhum atendimento salvo ainda.</p>
@@ -2416,6 +2505,26 @@ Escrivão - Carlos Lima"></textarea>
 
   <!-- Área Exclusiva para Impressão / PDF Apenas do Checklist APF -->
   <section id="printChecklistApfOnly" aria-hidden="true"></section>
+
+  <!-- Modal de Recorte Manual de Foto para OCR (CNH / RG) -->
+  <div id="modalRecorteOcr" class="crop-modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="cropModalTitulo">
+    <div class="crop-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong id="cropModalTitulo" style="font-size:0.95rem;">✂️ Recortar Área do Documento (Nome / CPF / RG)</strong>
+        <button type="button" id="btnFecharModalRecorte" class="btn btn-danger btn-sm">✖ Fechar</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--cor-texto-suave);margin:0;">
+        Arraste com o dedo ou mouse sobre a foto para selecionar apenas o documento (ou a parte com Nome/CPF/RG) e clique em <strong>Recortar &amp; Reler OCR</strong>.
+      </p>
+      <div class="crop-canvas-wrap">
+        <canvas id="cropOcrCanvas"></canvas>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" id="btnLimparSelecaoRecorte" class="btn btn-secondary btn-sm">🔄 Limpar Seleção</button>
+        <button type="button" id="btnConfirmarRecorteOcr" class="btn btn-success btn-sm">✅ Recortar &amp; Reler OCR</button>
+      </div>
+    </div>
+  </div>
 
   <footer class="aop-footer no-print">
     Desenvolvedor: Policial Civil Josué Scott Hood Fernandes — Contato: 53 999279492
@@ -2670,6 +2779,65 @@ Escrivão - Carlos Lima"></textarea>
       const PLANTAO_KEY = "aop_efetivo_plantao_v1";
       const DELEGADO_PLANTAO_KEY = "aop_delegado_plantao_v1";
       const SALVOS_KEY = "aop_atendimentos_salvos_v1";
+      const AOP_DB_NAME = "EscribaAOP_DB_v1";
+      const AOP_DB_STORE = "kv";
+      let _aopDbPromise = null;
+
+      function abrirAopDb() {
+        if (_aopDbPromise) return _aopDbPromise;
+        _aopDbPromise = new Promise(function (resolve, reject) {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB indisponível"));
+            return;
+          }
+          const req = window.indexedDB.open(AOP_DB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(AOP_DB_STORE)) {
+              db.createObjectStore(AOP_DB_STORE);
+            }
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error || new Error("Erro ao abrir IndexedDB")); };
+        });
+        return _aopDbPromise;
+      }
+
+      function idbGet(key) {
+        return abrirAopDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(AOP_DB_STORE, "readonly");
+            const st = tx.objectStore(AOP_DB_STORE);
+            const req = st.get(key);
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+
+      function idbSet(key, val) {
+        return abrirAopDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(AOP_DB_STORE, "readwrite");
+            const st = tx.objectStore(AOP_DB_STORE);
+            const req = st.put(val, key);
+            req.onsuccess = function () { resolve(); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+
+      function idbDelete(key) {
+        return abrirAopDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(AOP_DB_STORE, "readwrite");
+            const st = tx.objectStore(AOP_DB_STORE);
+            const req = st.delete(key);
+            req.onsuccess = function () { resolve(); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
       const TEL_REGIAO_KEY = "escriba_telefones_regiao_v1";
       const LIMITE_HISTORICO = 1800;
 
@@ -2900,6 +3068,19 @@ Escrivão - Carlos Lima"></textarea>
         btnLimparRascunho: document.getElementById("btnLimparRascunho"),
         btnImprimirPdf: document.getElementById("btnImprimirPdf"),
         btnImprimirChecklistApf: document.getElementById("btnImprimirChecklistApf"),
+        btnAgoraDataHora: document.getElementById("btnAgoraDataHora"),
+        btnModeloHistorico: document.getElementById("btnModeloHistorico"),
+        btnCopiarOcorrenciaCompleta: document.getElementById("btnCopiarOcorrenciaCompleta"),
+        btnCompartilharCelular: document.getElementById("btnCompartilharCelular"),
+        btnLimparFotosAntigas: document.getElementById("btnLimparFotosAntigas"),
+        storageMeterTexto: document.getElementById("storageMeterTexto"),
+        storageMeterContagem: document.getElementById("storageMeterContagem"),
+        storageMeterFill: document.getElementById("storageMeterFill"),
+        modalRecorteOcr: document.getElementById("modalRecorteOcr"),
+        cropOcrCanvas: document.getElementById("cropOcrCanvas"),
+        btnFecharModalRecorte: document.getElementById("btnFecharModalRecorte"),
+        btnLimparSelecaoRecorte: document.getElementById("btnLimparSelecaoRecorte"),
+        btnConfirmarRecorteOcr: document.getElementById("btnConfirmarRecorteOcr"),
         btnImprimirChecklistApfTab4: document.getElementById("btnImprimirChecklistApfTab4"),
         printChecklistApfOnly: document.getElementById("printChecklistApfOnly"),
         listaAtendimentosSalvos: document.getElementById("listaAtendimentosSalvos")
@@ -2976,12 +3157,22 @@ Escrivão - Carlos Lima"></textarea>
       function salvarEstado() {
         sincronizarCamposParaEstado();
         state.atualizadoEm = new Date().toISOString();
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          atualizarStatusPersistencia();
-        } catch (err) {
-          atualizarStatusPersistencia("Aviso: limite de armazenamento local atingido");
-        }
+        const snapshot = JSON.parse(JSON.stringify(state));
+        idbSet(STORAGE_KEY, snapshot)
+          .then(function () {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            atualizarStatusPersistencia();
+            atualizarMedidorArmazenamento();
+          })
+          .catch(function () {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+              atualizarStatusPersistencia();
+              atualizarMedidorArmazenamento();
+            } catch (err) {
+              atualizarStatusPersistencia("Aviso: limite de armazenamento local atingido");
+            }
+          });
       }
 
       function salvarPlantao() {
@@ -3003,15 +3194,25 @@ Escrivão - Carlos Lima"></textarea>
       }
 
       function persistirAtendimentosSalvos() {
-        try {
-          localStorage.setItem(SALVOS_KEY, JSON.stringify(atendimentosSalvos));
-        } catch (err) {
-          window.alert("Espaço de armazenamento local cheio. Exclua atendimentos antigos ou exporte backup (.json).");
-        }
+        const snapshot = JSON.parse(JSON.stringify(atendimentosSalvos));
+        idbSet(SALVOS_KEY, snapshot)
+          .then(function () {
+            try { localStorage.removeItem(SALVOS_KEY); } catch (e) {}
+            atualizarMedidorArmazenamento();
+          })
+          .catch(function () {
+            try {
+              localStorage.setItem(SALVOS_KEY, JSON.stringify(snapshot));
+              atualizarMedidorArmazenamento();
+            } catch (err) {
+              window.alert("Espaço de armazenamento local cheio. Exclua atendimentos antigos ou exporte backup (.json).");
+            }
+          });
       }
 
       function limparCamposParaProximoAtendimento(mensagemStatus) {
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        idbDelete(STORAGE_KEY).catch(function () {});
         const formEl = document.getElementById("aopForm");
         if (formEl) formEl.reset();
         state.atendimentoId = null;
@@ -3040,6 +3241,7 @@ Escrivão - Carlos Lima"></textarea>
           state.atendimentoId = "atd-" + Date.now();
         }
         const copia = JSON.parse(JSON.stringify(state));
+        copia.triagemAnexos = [];
         copia.salvoEm = new Date().toISOString();
         const idx = atendimentosSalvos.findIndex(function (a) { return a.atendimentoId === copia.atendimentoId; });
         if (idx >= 0) {
@@ -3057,7 +3259,46 @@ Escrivão - Carlos Lima"></textarea>
         }
       }
 
+      function atualizarMedidorArmazenamento() {
+        if (!el.storageMeterTexto || !el.storageMeterFill) return;
+        let totalBytes = 0;
+        try {
+          totalBytes += JSON.stringify(state).length;
+          totalBytes += JSON.stringify(atendimentosSalvos).length;
+        } catch (e) {}
+        const totalMb = totalBytes / (1024 * 1024);
+        let qtdFotosSalvas = 0;
+        atendimentosSalvos.forEach(function (a) {
+          if (Array.isArray(a.fotos)) qtdFotosSalvas += a.fotos.length;
+        });
+        const qtdFotosAtual = Array.isArray(state.fotos) ? state.fotos.length : 0;
+        if (el.storageMeterContagem) {
+          el.storageMeterContagem.textContent =
+            atendimentosSalvos.length + " salvo(s) • " + (qtdFotosSalvas + qtdFotosAtual) + " foto(s)";
+        }
+        if (navigator.storage && typeof navigator.storage.estimate === "function") {
+          navigator.storage.estimate().then(function (est) {
+            const quotaMb = est && est.quota ? (est.quota / (1024 * 1024)) : 500;
+            const usadoMb = est && est.usage ? Math.max(totalMb, est.usage / (1024 * 1024)) : totalMb;
+            const pct = Math.min(100, Math.max(totalMb > 0 ? 1 : 0, Math.round((usadoMb / quotaMb) * 100)));
+            el.storageMeterTexto.textContent =
+              "Armazenamento Ampliado (IndexedDB): " + totalMb.toFixed(2) + " MB usados (~" + Math.round(quotaMb) + " MB disponíveis)";
+            el.storageMeterFill.style.width = pct + "%";
+            el.storageMeterFill.style.backgroundColor = pct >= 85 ? "#b91c1c" : (pct >= 60 ? "#b45309" : "#15803d");
+          }).catch(function () {
+            el.storageMeterTexto.textContent = "Armazenamento Ampliado (IndexedDB): " + totalMb.toFixed(2) + " MB usados";
+            el.storageMeterFill.style.width = Math.min(100, Math.max(1, Math.round(totalMb))) + "%";
+            el.storageMeterFill.style.backgroundColor = "#15803d";
+          });
+        } else {
+          el.storageMeterTexto.textContent = "Armazenamento Ampliado: " + totalMb.toFixed(2) + " MB usados";
+          el.storageMeterFill.style.width = Math.min(100, Math.max(1, Math.round(totalMb))) + "%";
+          el.storageMeterFill.style.backgroundColor = "#15803d";
+        }
+      }
+
       function renderizarAtendimentosSalvos() {
+        atualizarMedidorArmazenamento();
         if (!el.listaAtendimentosSalvos) return;
         el.listaAtendimentosSalvos.innerHTML = "";
         if (atendimentosSalvos.length === 0) {
@@ -3181,6 +3422,27 @@ Escrivão - Carlos Lima"></textarea>
         renderizarPlantao();
         renderizarAtendimentosSalvos();
         aplicarEstadoNosCampos();
+
+        // Carrega do IndexedDB (armazenamento ampliado) ou migra automaticamente do localStorage
+        Promise.all([
+          idbGet(SALVOS_KEY).catch(function () { return undefined; }),
+          idbGet(STORAGE_KEY).catch(function () { return undefined; })
+        ]).then(function (res) {
+          const salvosIdb = res[0];
+          const atualIdb = res[1];
+          if (Array.isArray(salvosIdb)) {
+            atendimentosSalvos = salvosIdb;
+            renderizarAtendimentosSalvos();
+          } else if (atendimentosSalvos.length > 0) {
+            persistirAtendimentosSalvos();
+          }
+          if (atualIdb && typeof atualIdb === "object") {
+            carregarObjetoNoEstado(atualIdb);
+          } else if (state.atualizadoEm) {
+            salvarEstado();
+          }
+          atualizarMedidorArmazenamento();
+        }).catch(function () {});
       }
 
       function ehPrisaoEmFlagrante() {
@@ -5303,6 +5565,35 @@ Escrivão - Carlos Lima"></textarea>
             const rowBtns = document.createElement("div");
             rowBtns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
 
+            const chkWrap = document.createElement("label");
+            chkWrap.style.cssText = "display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:600;color:#1e293b;cursor:pointer;padding:4px 6px;background:#f1f5f9;border-radius:4px;";
+            const chkRel = document.createElement("input");
+            chkRel.type = "checkbox";
+            chkRel.checked = Boolean(anexo.incluirNoRelatorio);
+            chkRel.addEventListener("change", function () {
+              anexo.incluirNoRelatorio = chkRel.checked;
+              if (chkRel.checked) {
+                if (!state.fotos.some(function (ft) { return ft.id === anexo.id; })) {
+                  state.fotos.push({
+                    id: anexo.id,
+                    dataUrl: anexo.dataUrl,
+                    legenda: "Triagem: " + (anexo.nome || "Documento anexado"),
+                    latitude: null,
+                    longitude: null,
+                    precisao: null,
+                    timestamp: new Date().toISOString(),
+                    geoErro: "Anexado via Triagem"
+                  });
+                }
+              } else {
+                state.fotos = state.fotos.filter(function (ft) { return ft.id !== anexo.id; });
+              }
+              renderizarGaleriaFotos();
+              salvarEstado();
+            });
+            chkWrap.appendChild(chkRel);
+            chkWrap.appendChild(document.createTextNode("Incluir foto no Descritivo Fotográfico"));
+
             const btnLancar = document.createElement("button");
             btnLancar.type = "button";
             btnLancar.className = "btn btn-success btn-sm";
@@ -5314,9 +5605,17 @@ Escrivão - Carlos Lima"></textarea>
               anexo.participacaoSelecionada = papel;
               adicionarParteSemDuplicar(papel, n, d, "", true);
               renderizarPartes();
-              salvarEstado();
-              btnLancar.textContent = "✓ Lançado (" + papel + ")";
-              setTimeout(function () { btnLancar.textContent = "+ Lançar Participante"; }, 2000);
+              if (!anexo.incluirNoRelatorio) {
+                state.triagemAnexos.splice(idx, 1);
+                salvarEstado();
+                renderizarTriagemAnexos([
+                  "✓ Participante lançado (" + papel + ": " + n + "). Foto da triagem descartada automaticamente para economizar espaço."
+                ]);
+              } else {
+                salvarEstado();
+                btnLancar.textContent = "✓ Lançado (" + papel + ")";
+                setTimeout(function () { btnLancar.textContent = "+ Lançar Participante"; }, 2000);
+              }
             });
 
             const btn = document.createElement("button");
@@ -5359,13 +5658,24 @@ Escrivão - Carlos Lima"></textarea>
               renderizarTriagemAnexos(avisosGiro);
             });
 
+            const btnRecortar = document.createElement("button");
+            btnRecortar.type = "button";
+            btnRecortar.className = "btn btn-primary btn-sm";
+            btnRecortar.textContent = "✂️ Recortar & Reler";
+            btnRecortar.title = "Selecionar área da foto (ex: só a CNH/RG) e refazer OCR";
+            btnRecortar.addEventListener("click", function () {
+              abrirModalRecorteOcr(idx);
+            });
+
             rowBtns.appendChild(btnLancar);
+            rowBtns.appendChild(btnRecortar);
             rowBtns.appendChild(btnGirar);
             rowBtns.appendChild(btn);
 
             card.appendChild(inpNome);
             card.appendChild(inpDoc);
             card.appendChild(selPart);
+            card.appendChild(chkWrap);
             card.appendChild(rowBtns);
             grid.appendChild(card);
           });
@@ -5911,22 +6221,10 @@ Escrivão - Carlos Lima"></textarea>
               docDetectado: "",
               ocrOk: false,
               ocrStatus: "",
+              incluirNoRelatorio: false,
               jaIndexado: true
             };
             state.triagemAnexos.push(anexoObj);
-            if (!state.fotos.some(function (ft) { return ft.id === anexoId; })) {
-              state.fotos.push({
-                id: anexoId,
-                dataUrl: dataUrl,
-                legenda: "Triagem: " + (f.name || "Documento anexado"),
-                latitude: null,
-                longitude: null,
-                precisao: null,
-                timestamp: new Date().toISOString(),
-                geoErro: "Anexado via Triagem"
-              });
-              renderizarGaleriaFotos();
-            }
 
             const ocrRes = await extrairTextoImagemOcr(f, f.name);
             if (ocrRes.texto) {
@@ -6820,6 +7118,282 @@ Escrivão - Carlos Lima"></textarea>
         el.btnImprimirChecklistApfTab4.addEventListener("click", imprimirChecklistApf);
       }
 
+      // Atalho Data/Hora Atual (Etapa 1)
+      if (el.btnAgoraDataHora && el.dataHoraAtendimento) {
+        el.btnAgoraDataHora.addEventListener("click", function () {
+          const agora = new Date();
+          const pad = function (n) { return String(n).padStart(2, "0"); };
+          el.dataHoraAtendimento.value =
+            agora.getFullYear() + "-" + pad(agora.getMonth() + 1) + "-" + pad(agora.getDate()) +
+            "T" + pad(agora.getHours()) + ":" + pad(agora.getMinutes());
+          salvarEstado();
+        });
+      }
+
+      // Roteiro Padrão por Tipo de Ocorrência (Etapa 3 - Histórico)
+      if (el.btnModeloHistorico && el.historicoOcorrencia) {
+        el.btnModeloHistorico.addEventListener("click", function () {
+          const orig = (el.origemTipo && el.origemTipo.value) || "";
+          const temMorte = Boolean(el.chkLocalComMorte && el.chkLocalComMorte.checked);
+          let modelo = "";
+          if (temMorte) {
+            modelo =
+              "Por volta das ___h___min, a equipe deslocou até o endereço informado para atendimento de ocorrência com óbito. " +
+              "No local, a área foi devidamente isolada e preservada para os trabalhos periciais. " +
+              "A vítima foi identificada como __________________, sendo acionados o IGP/Perícia e o serviço funerário para remoção. " +
+              "Foram colhidas informações com testemunhas/familiares e verificadas eventuais câmeras de monitoramento nas proximidades.";
+          } else if (ehPrisaoEmFlagrante()) {
+            modelo =
+              "Por volta das ___h___min, durante atendimento/patrulhamento no local indicado, a equipe abordou __________________, em razão de __________________. " +
+              "Na ação, foram apreendidos os objetos relacionados na cadeia de custódia (lacre n.º _________). " +
+              "Diante dos fatos, foi dada voz de prisão em flagrante, com cientificação dos direitos constitucionais e condução à Delegacia de Polícia para lavratura do APF.";
+          } else if (/Foragido/i.test(orig)) {
+            modelo =
+              "Por volta das ___h___min, em diligência/abordagem no endereço indicado, a equipe identificou __________________, constatando mandado de prisão vigente (n.º _________). " +
+              "O capturado foi cientificado de seus direitos constitucionais, submetido a exame de lesões e apresentado à autoridade policial.";
+          } else if (/MBA/i.test(orig)) {
+            modelo =
+              "Por volta das ___h___min, a equipe deu cumprimento ao Mandado de Busca e Apreensão (processo n.º _________) no endereço indicado. " +
+              "Durante as buscas, acompanhadas por __________________, foram arrecadados/apreendidos os itens descritos na cadeia de custódia, sem registro de incidentes.";
+          } else {
+            modelo =
+              "Por volta das ___h___min, a equipe atendeu a ocorrência no endereço indicado envolvendo __________________. " +
+              "Segundo apurado no local, __________________. " +
+              "Foram adotadas as providências cabíveis, identificadas as partes envolvidas e realizados os registros pertinentes.";
+          }
+          if (el.historicoOcorrencia.value.trim()) {
+            if (!window.confirm("O Histórico já possui texto. Deseja substituir pelo Roteiro Padrão?")) {
+              return;
+            }
+          }
+          el.historicoOcorrencia.value = modelo;
+          atualizarContadorHistorico();
+          salvarEstado();
+          el.historicoOcorrencia.focus();
+        });
+      }
+
+      // Limpar apenas fotos dos atendimentos salvos (mantendo textos)
+      if (el.btnLimparFotosAntigas) {
+        el.btnLimparFotosAntigas.addEventListener("click", function () {
+          let totalFotos = 0;
+          atendimentosSalvos.forEach(function (a) {
+            if (Array.isArray(a.fotos)) totalFotos += a.fotos.length;
+            if (Array.isArray(a.triagemAnexos)) totalFotos += a.triagemAnexos.length;
+          });
+          if (totalFotos === 0) {
+            window.alert("Não há fotos armazenadas nos atendimentos salvos.");
+            return;
+          }
+          if (!window.confirm("Deseja remover apenas as fotos dos atendimentos salvos no dispositivo? Todos os textos, partes, veículos e históricos serão mantidos.")) {
+            return;
+          }
+          atendimentosSalvos.forEach(function (a) {
+            a.fotos = [];
+            a.triagemAnexos = [];
+          });
+          persistirAtendimentosSalvos();
+          renderizarAtendimentosSalvos();
+          window.alert("Fotos dos atendimentos salvos removidas com sucesso!");
+        });
+      }
+
+      // Gerar texto completo da ocorrência para Cópia Completa / Compartilhamento
+      function montarTextoOcorrenciaCompleta() {
+        renderizarResumoFinal();
+        const linhas = [];
+        linhas.push("POLÍCIA CIVIL - RS | ESCRIBA — RESUMO DA OCORRÊNCIA");
+        linhas.push("========================================");
+        const secAtend = el.resumoAtendimento ? el.resumoAtendimento.innerText.trim() : "";
+        if (secAtend) { linhas.push("\n1. IDENTIFICAÇÃO E EQUIPE\n" + secAtend); }
+        const secPartes = el.resumoPartesCustodia ? el.resumoPartesCustodia.innerText.trim() : "";
+        if (secPartes) { linhas.push("\n2. PARTES, VEÍCULOS E CUSTÓDIA\n" + secPartes); }
+        const secRel = el.resumoChecklistEquipe ? el.resumoChecklistEquipe.innerText.trim() : "";
+        if (secRel) { linhas.push("\n3. RELATÓRIO DA EQUIPE\n" + secRel); }
+        const secHist = el.resumoHistorico ? el.resumoHistorico.innerText.trim() : "";
+        if (secHist) { linhas.push("\n4. HISTÓRICO DA OCORRÊNCIA\n" + secHist); }
+        const secDecl = el.resumoDeclaracao ? el.resumoDeclaracao.innerText.trim() : "";
+        const secExtras = el.resumoDepoimentosExtras ? el.resumoDepoimentosExtras.innerText.trim() : "";
+        if (secDecl || secExtras) {
+          linhas.push("\n5. DECLARAÇÕES / DEPOIMENTOS\n" + [secDecl, secExtras].filter(Boolean).join("\n\n"));
+        }
+        return linhas.join("\n");
+      }
+
+      if (el.btnCopiarOcorrenciaCompleta) {
+        el.btnCopiarOcorrenciaCompleta.addEventListener("click", function () {
+          copiarBloco(montarTextoOcorrenciaCompleta(), this);
+        });
+      }
+
+      if (el.btnCompartilharCelular) {
+        el.btnCompartilharCelular.addEventListener("click", async function () {
+          const texto = montarTextoOcorrenciaCompleta();
+          const num = [
+            el.numeroBoPc ? el.numeroBoPc.value.trim() : "",
+            el.numeroBaCop ? el.numeroBaCop.value.trim() : ""
+          ].filter(Boolean).join(" / ");
+          const titulo = "ESCRIBA — Ocorrência" + (num ? " (" + num + ")" : "");
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: titulo, text: texto });
+              return;
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+          const urlWa = "https://wa.me/?text=" + encodeURIComponent(texto.slice(0, 3800));
+          window.open(urlWa, "_blank", "noopener");
+        });
+      }
+
+      // Modal de Recorte Manual de Foto para OCR
+      let cropState = { anexoIdx: -1, img: null, startX: 0, startY: 0, endX: 0, endY: 0, dragging: false };
+
+      function desenharCanvasRecorte() {
+        if (!el.cropOcrCanvas || !cropState.img) return;
+        const canvas = el.cropOcrCanvas;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(cropState.img, 0, 0, canvas.width, canvas.height);
+        const x = Math.min(cropState.startX, cropState.endX);
+        const y = Math.min(cropState.startY, cropState.endY);
+        const w = Math.abs(cropState.endX - cropState.startX);
+        const h = Math.abs(cropState.endY - cropState.startY);
+        if (w > 8 && h > 8) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+          ctx.fillRect(0, 0, canvas.width, y);
+          ctx.fillRect(0, y + h, canvas.width, canvas.height - (y + h));
+          ctx.fillRect(0, y, x, h);
+          ctx.fillRect(x + w, y, canvas.width - (x + w), h);
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(x, y, w, h);
+          ctx.setLineDash([]);
+        }
+      }
+
+      function obterPosCanvas(ev) {
+        const canvas = el.cropOcrCanvas;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
+        return {
+          x: Math.max(0, Math.min(canvas.width, (clientX - rect.left) * (canvas.width / rect.width))),
+          y: Math.max(0, Math.min(canvas.height, (clientY - rect.top) * (canvas.height / rect.height)))
+        };
+      }
+
+      function abrirModalRecorteOcr(idx) {
+        const anexo = state.triagemAnexos[idx];
+        if (!anexo || !el.modalRecorteOcr || !el.cropOcrCanvas) return;
+        cropState.anexoIdx = idx;
+        cropState.startX = 0; cropState.startY = 0; cropState.endX = 0; cropState.endY = 0;
+        const img = new Image();
+        img.onload = function () {
+          cropState.img = img;
+          const maxW = 900;
+          const esc = Math.min(1, maxW / img.width);
+          el.cropOcrCanvas.width = Math.round(img.width * esc);
+          el.cropOcrCanvas.height = Math.round(img.height * esc);
+          desenharCanvasRecorte();
+          el.modalRecorteOcr.classList.remove("hidden");
+        };
+        img.src = anexo.dataUrl;
+      }
+
+      if (el.cropOcrCanvas) {
+        const iniciarDrag = function (ev) {
+          ev.preventDefault();
+          const p = obterPosCanvas(ev);
+          cropState.dragging = true;
+          cropState.startX = p.x; cropState.startY = p.y;
+          cropState.endX = p.x; cropState.endY = p.y;
+          desenharCanvasRecorte();
+        };
+        const moverDrag = function (ev) {
+          if (!cropState.dragging) return;
+          ev.preventDefault();
+          const p = obterPosCanvas(ev);
+          cropState.endX = p.x; cropState.endY = p.y;
+          desenharCanvasRecorte();
+        };
+        const finalizarDrag = function () {
+          cropState.dragging = false;
+        };
+        el.cropOcrCanvas.addEventListener("mousedown", iniciarDrag);
+        el.cropOcrCanvas.addEventListener("mousemove", moverDrag);
+        window.addEventListener("mouseup", finalizarDrag);
+        el.cropOcrCanvas.addEventListener("touchstart", iniciarDrag, { passive: false });
+        el.cropOcrCanvas.addEventListener("touchmove", moverDrag, { passive: false });
+        el.cropOcrCanvas.addEventListener("touchend", finalizarDrag);
+      }
+
+      if (el.btnFecharModalRecorte) {
+        el.btnFecharModalRecorte.addEventListener("click", function () {
+          if (el.modalRecorteOcr) el.modalRecorteOcr.classList.add("hidden");
+        });
+      }
+
+      if (el.btnLimparSelecaoRecorte) {
+        el.btnLimparSelecaoRecorte.addEventListener("click", function () {
+          cropState.startX = 0; cropState.startY = 0; cropState.endX = 0; cropState.endY = 0;
+          desenharCanvasRecorte();
+        });
+      }
+
+      if (el.btnConfirmarRecorteOcr) {
+        el.btnConfirmarRecorteOcr.addEventListener("click", async function () {
+          const anexo = state.triagemAnexos[cropState.anexoIdx];
+          if (!anexo || !cropState.img || !el.cropOcrCanvas) return;
+          const x = Math.min(cropState.startX, cropState.endX);
+          const y = Math.min(cropState.startY, cropState.endY);
+          const w = Math.abs(cropState.endX - cropState.startX);
+          const h = Math.abs(cropState.endY - cropState.startY);
+          if (w < 20 || h < 20) {
+            window.alert("Arraste sobre a foto para marcar a área do documento antes de confirmar.");
+            return;
+          }
+          const escX = cropState.img.width / el.cropOcrCanvas.width;
+          const escY = cropState.img.height / el.cropOcrCanvas.height;
+          const off = document.createElement("canvas");
+          off.width = Math.max(1, Math.round(w * escX));
+          off.height = Math.max(1, Math.round(h * escY));
+          off.getContext("2d").drawImage(
+            cropState.img,
+            Math.round(x * escX), Math.round(y * escY), off.width, off.height,
+            0, 0, off.width, off.height
+          );
+          const recorteDataUrl = off.toDataURL("image/png");
+          el.btnConfirmarRecorteOcr.disabled = true;
+          el.btnConfirmarRecorteOcr.textContent = "Lendo recorte...";
+          const ocrRec = await extrairTextoImagemOcr(recorteDataUrl, anexo.nome + " (recorte)", [0]);
+          el.btnConfirmarRecorteOcr.disabled = false;
+          el.btnConfirmarRecorteOcr.textContent = "✅ Recortar & Reler OCR";
+          if (el.modalRecorteOcr) el.modalRecorteOcr.classList.add("hidden");
+
+          const avisosRec = [];
+          if (ocrRec.texto) {
+            const dadosRec = extrairDadosDocumentoIdentidade(ocrRec.texto);
+            anexo.ocrOk = true;
+            if (dadosRec.length > 0) {
+              anexo.nomeDetectado = dadosRec[0].nome;
+              anexo.docDetectado = dadosRec[0].doc;
+              anexo.ocrStatus = "✓ Extraído do recorte: " + dadosRec[0].nome + (dadosRec[0].doc ? " (" + dadosRec[0].doc + ")" : "");
+              avisosRec.push("Recorte de '" + anexo.nome + "' lido: " + dadosRec[0].nome + (dadosRec[0].doc ? " | " + dadosRec[0].doc : ""));
+            } else {
+              anexo.ocrStatus = "✓ Recorte lido, mas Nome/CPF/RG não identificados claramente";
+              avisosRec.push("Recorte de '" + anexo.nome + "' lido, mas Nome/CPF/RG não foram identificados.");
+            }
+          } else {
+            avisosRec.push("Não foi possível ler o recorte de '" + anexo.nome + "'.");
+          }
+          renderizarTriagemAnexos(avisosRec);
+          salvarEstado();
+        });
+      }
+
       el.btnImprimirPdf.addEventListener("click", function () {
         document.body.classList.remove("printing-checklist-only");
         renderizarResumoFinal();
@@ -6862,7 +7436,7 @@ Escrivão - Carlos Lima"></textarea>
             window.location.reload();
           }, { once: true });
         }
-        navigator.serviceWorker.register("./sw.js?v=44", { updateViaCache: "none" })
+        navigator.serviceWorker.register("./sw.js?v=46", { updateViaCache: "none" })
           .then(function (reg) {
             if (reg && typeof reg.update === "function") {
               reg.update().catch(function () {});
