@@ -1,4 +1,4 @@
-const CACHE_NAME = "aop-pwa-v46";
+const CACHE_NAME = "aop-pwa-v50";
 const ASSETS = [
   "./",
   "./index.html",
