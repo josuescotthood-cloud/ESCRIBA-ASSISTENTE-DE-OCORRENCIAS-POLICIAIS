@@ -1,10 +1,10 @@
-const CACHE_NAME = "aop-pwa-v50";
+const CACHE_NAME = "aop-pwa-v51";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./manifest.json?v=51",
+  "./icon-192.png?v=51",
+  "./icon-512.png?v=51"
 ];
 
 self.addEventListener("install", function (event) {
