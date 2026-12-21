@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ESCRIBA">
-  <link rel="manifest" href="manifest.json?v=40">
-  <link rel="apple-touch-icon" href="icon-192.png?v=40">
+  <link rel="manifest" href="manifest.json?v=41">
+  <link rel="apple-touch-icon" href="icon-192.png?v=41">
   <style>
     :root {
       --cor-primaria: #111827;
@@ -513,17 +513,71 @@
 
     .govbr-assinatura-box {
       margin-top: 10px;
-      padding: 12px 14px;
-      border: 1.5px solid #1351b4;
+      padding: 12px 16px;
+      border: 1.5px dashed #1351b4;
       border-radius: 8px;
-      background: #f0f5ff;
+      background: #f8faff;
       text-align: left !important;
+      page-break-inside: avoid;
+    }
+
+    .govbr-assinatura-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .govbr-assinatura-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center !important;
+      padding-top: 4px;
+      page-break-inside: avoid;
+    }
+
+    .govbr-espaco-selo {
+      width: 100%;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .govbr-linha-assinatura {
+      width: 100%;
+      max-width: 340px;
+      border-top: 1.5px solid #1e293b;
+      padding-top: 6px;
+      text-align: center !important;
     }
 
     body.dark-mode .govbr-assinatura-box {
       background: #0f172a;
       border-color: #3b82f6;
       color: #f8fafc;
+    }
+
+    body.dark-mode .govbr-linha-assinatura {
+      border-top-color: #94a3b8;
+    }
+
+    @media print {
+      .govbr-assinatura-box {
+        background: #ffffff !important;
+        border: 1px dashed #64748b !important;
+      }
+      .govbr-espaco-selo {
+        min-height: 64px !important;
+        color: #94a3b8 !important;
+      }
+      .govbr-linha-assinatura {
+        border-top: 1.5px solid #000000 !important;
+      }
     }
 
     .checkbox-grid {
@@ -2150,20 +2204,33 @@ Escrivão - Carlos Lima"></textarea>
           <div id="galeriaFotos" class="geo-grid"></div>
         </div>
 
-        <!-- Assinatura Digital gov.br -->
+        <!-- Espaço Reservado para Assinatura Digital gov.br -->
         <div class="section-box">
-          <h3>Assinatura Digital <span class="govbr-badge">gov.br</span></h3>
+          <div class="field-toolbar" style="margin-bottom: 8px;">
+            <h3 style="margin-bottom: 0;">Espaço para Assinatura Digital <span class="govbr-badge">gov.br</span></h3>
+            <a href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="Abrir o Assinador Oficial gov.br em nova aba para assinar o PDF gerado">Abrir Assinador gov.br ↗</a>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--cor-texto-suave); margin-bottom: 10px; text-align: justify;">
+            Gera um espaço em branco acima da linha e do nome do policial da equipe no PDF para você aplicar a assinatura digital oficial pelo app ou site <strong>assinador.iti.br</strong>.
+          </p>
           <div class="checkbox-row" style="margin-bottom: 12px;">
             <input type="checkbox" id="chkAssinaturaGovBr" name="chkAssinaturaGovBr">
-            <label for="chkAssinaturaGovBr">Incluir bloco de Assinatura Digital gov.br no Relatório / PDF Oficial</label>
+            <label for="chkAssinaturaGovBr">Incluir linha e espaço reservado para Assinatura Digital gov.br no PDF</label>
+          </div>
+          <div class="form-group" style="margin-bottom: 10px;">
+            <label for="assinanteGovBrSelect">Policial da Equipe para Assinatura</label>
+            <select id="assinanteGovBrSelect">
+              <option value="__auto__">Automático — Puxar da Equipe de Plantão / Ocorrência</option>
+              <option value="__manual__">Digitar outro nome manualmente</option>
+            </select>
           </div>
           <div class="form-grid">
             <div class="form-group" style="margin-bottom: 0;">
-              <label for="assinanteGovBrNome">Nome do(a) Assinante (gov.br)</label>
-              <input type="text" id="assinanteGovBrNome" placeholder="Nome completo conforme conta gov.br">
+              <label for="assinanteGovBrNome">Nome do(a) Policial (se específico / manual)</label>
+              <input type="text" id="assinanteGovBrNome" placeholder="Deixe vazio para puxar automaticamente da equipe">
             </div>
             <div class="form-group" style="margin-bottom: 0;">
-              <label for="assinanteGovBrCargo">Cargo / ID Funcional / CPF (Opcional)</label>
+              <label for="assinanteGovBrCargo">Cargo / ID Funcional (Opcional)</label>
               <input type="text" id="assinanteGovBrCargo" placeholder="Ex.: Inspetor de Polícia — ID 123456">
             </div>
           </div>
@@ -2562,6 +2629,7 @@ Escrivão - Carlos Lima"></textarea>
           termoParticipanteSelect: "__novo__",
           termoDeclaranteNome: "",
           termoDeclaracao: "",
+          assinanteGovBrSelect: "__auto__",
           condutorNome: "",
           condutorRg: "",
           testemunha1Nome: "",
@@ -2716,6 +2784,7 @@ Escrivão - Carlos Lima"></textarea>
         termoDeclaranteNome: document.getElementById("termoDeclaranteNome"),
         termoDeclaracao: document.getElementById("termoDeclaracao"),
         chkAssinaturaGovBr: document.getElementById("chkAssinaturaGovBr"),
+        assinanteGovBrSelect: document.getElementById("assinanteGovBrSelect"),
         assinanteGovBrNome: document.getElementById("assinanteGovBrNome"),
         assinanteGovBrCargo: document.getElementById("assinanteGovBrCargo"),
         secaoResumoGovBr: document.getElementById("secaoResumoGovBr"),
@@ -2759,7 +2828,7 @@ Escrivão - Carlos Lima"></textarea>
         "viaturaPrefixo", "coordenadasUnicas", "localRua", "localNumero",
         "localCidade", "localEstado", "localPais", "localFato", "relatorioEquipe",
         "triagemTexto", "historicoOcorrencia", "termoParticipanteSelect", "termoDeclaranteNome", "termoDeclaracao",
-        "assinanteGovBrNome", "assinanteGovBrCargo",
+        "assinanteGovBrSelect", "assinanteGovBrNome", "assinanteGovBrCargo",
         "condutorNome", "condutorRg", "testemunha1Nome", "testemunha1Rg",
         "testemunha2Nome", "testemunha2Rg",
         "depoimentoCondutor", "depoimentoTestemunha1", "depoimentoTestemunha2"
@@ -3472,7 +3541,48 @@ Escrivão - Carlos Lima"></textarea>
       // =========================================================
       // POLICIAL DA OCORRÊNCIA E EFETIVO DE PLANTÃO (ABA 1)
       // =========================================================
+      function atualizarOpcoesAssinanteGovBr() {
+        if (!el.assinanteGovBrSelect) return;
+        const valorAtual = el.assinanteGovBrSelect.value || "__auto__";
+        el.assinanteGovBrSelect.innerHTML = "";
+
+        const optAuto = document.createElement("option");
+        optAuto.value = "__auto__";
+        optAuto.textContent = "Automático — Puxar da Equipe de Plantão / Ocorrência";
+        el.assinanteGovBrSelect.appendChild(optAuto);
+
+        const vistos = new Set();
+        efetivoPlantao.forEach(function (p, idx) {
+          const chave = ((p.nome || "") + "|" + (p.cargo || "")).toLowerCase();
+          if (!p.nome || vistos.has(chave)) return;
+          vistos.add(chave);
+          const opt = document.createElement("option");
+          opt.value = "plantao_" + idx;
+          opt.textContent = "Plantão: " + (p.cargo ? p.cargo + " — " : "") + p.nome + (p.matricula ? " (ID: " + p.matricula + ")" : "");
+          el.assinanteGovBrSelect.appendChild(opt);
+        });
+
+        state.policiaisOcorrencia.forEach(function (p, idx) {
+          const chave = ((p.nome || "") + "|" + (p.cargo || "")).toLowerCase();
+          if (!p.nome || vistos.has(chave)) return;
+          vistos.add(chave);
+          const opt = document.createElement("option");
+          opt.value = "ocorrencia_" + idx;
+          opt.textContent = "Ocorrência: " + (p.cargo ? p.cargo + " — " : "") + p.nome + (p.matricula ? " (ID: " + p.matricula + ")" : "");
+          el.assinanteGovBrSelect.appendChild(opt);
+        });
+
+        const optManual = document.createElement("option");
+        optManual.value = "__manual__";
+        optManual.textContent = "Digitar outro nome manualmente";
+        el.assinanteGovBrSelect.appendChild(optManual);
+
+        const existe = Array.from(el.assinanteGovBrSelect.options).some(function (o) { return o.value === valorAtual; });
+        el.assinanteGovBrSelect.value = existe ? valorAtual : "__auto__";
+      }
+
       function renderizarPoliciaisOcorrencia() {
+        atualizarOpcoesAssinanteGovBr();
         el.listaPoliciaisOcorrencia.innerHTML = "";
         if (state.policiaisOcorrencia.length === 0) {
           const vazio = document.createElement("p");
@@ -3560,6 +3670,7 @@ Escrivão - Carlos Lima"></textarea>
       }
 
       function renderizarPlantao() {
+        atualizarOpcoesAssinanteGovBr();
         el.listaPlantao.innerHTML = "";
         if (efetivoPlantao.length === 0) {
           const vazio = document.createElement("p");
@@ -4268,22 +4379,57 @@ Escrivão - Carlos Lima"></textarea>
         el.resumoDeclaracao.style.textAlign = "justify";
 
         if (el.secaoResumoGovBr && el.resumoAssinaturaGovBr) {
-          const ativoGov = Boolean(el.chkAssinaturaGovBr && el.chkAssinaturaGovBr.checked) || Boolean(el.assinanteGovBrNome && el.assinanteGovBrNome.value.trim());
+          const nomeManual = (el.assinanteGovBrNome && el.assinanteGovBrNome.value.trim()) || "";
+          const cargoManual = (el.assinanteGovBrCargo && el.assinanteGovBrCargo.value.trim()) || "";
+          const ativoGov = Boolean(el.chkAssinaturaGovBr && el.chkAssinaturaGovBr.checked) || Boolean(nomeManual);
           el.secaoResumoGovBr.classList.toggle("hidden", !ativoGov);
           el.resumoAssinaturaGovBr.innerHTML = "";
           if (ativoGov) {
+            const assinantes = [];
+            if (nomeManual) {
+              assinantes.push({ nome: nomeManual, cargo: cargoManual });
+            } else if (efetivoPlantao.length > 0) {
+              efetivoPlantao.forEach(function (p) {
+                const det = [p.cargo, p.matricula ? ("ID: " + p.matricula) : ""].filter(Boolean).join(" — ");
+                assinantes.push({ nome: p.nome, cargo: det });
+              });
+            } else if (state.policiaisOcorrencia.length > 0) {
+              state.policiaisOcorrencia.forEach(function (p) {
+                const det = [p.cargo, p.matricula ? ("ID: " + p.matricula) : ""].filter(Boolean).join(" — ");
+                assinantes.push({ nome: p.nome, cargo: det });
+              });
+            } else {
+              assinantes.push({ nome: "Policial da Equipe (não informado)", cargo: "" });
+            }
+
             const boxGov = document.createElement("div");
             boxGov.className = "govbr-assinatura-box";
-            const nomeAss = (el.assinanteGovBrNome && el.assinanteGovBrNome.value.trim()) || "Assinante não informado";
-            const cargoAss = (el.assinanteGovBrCargo && el.assinanteGovBrCargo.value.trim()) || "";
-            boxGov.innerHTML =
-              '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
-                '<span class="govbr-badge">gov.br</span>' +
-                '<strong style="font-size:0.9rem;">Documento assinado eletronicamente via gov.br</strong>' +
+
+            let htmlGov =
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span class="govbr-badge">gov.br</span>' +
+                  '<strong style="font-size:0.88rem;">Espaço reservado para assinatura digital gov.br</strong>' +
+                '</div>' +
+                '<span style="font-size:0.78rem;color:#475569;">Emitido em ' + new Date().toLocaleDateString("pt-BR") + '</span>' +
               '</div>' +
-              '<div style="font-size:0.88rem;"><strong>Assinante:</strong> ' + nomeAss.replace(/</g, "&lt;") + '</div>' +
-              (cargoAss ? '<div style="font-size:0.85rem;"><strong>Cargo / Identificação:</strong> ' + cargoAss.replace(/</g, "&lt;") + '</div>' : '') +
-              '<div style="margin-top:16px;padding-top:6px;border-top:1px solid #64748b;max-width:340px;font-size:0.8rem;color:#475569;">Assinatura Digital gov.br — Data: ' + new Date().toLocaleDateString("pt-BR") + '</div>';
+              '<div class="govbr-assinatura-grid">';
+
+            assinantes.forEach(function (a) {
+              const nomeEsc = String(a.nome || "").replace(/</g, "&lt;");
+              const cargoEsc = String(a.cargo || "").replace(/</g, "&lt;");
+              htmlGov +=
+                '<div class="govbr-assinatura-item">' +
+                  '<div class="govbr-espaco-selo">Espaço reservado para carimbo / assinatura gov.br</div>' +
+                  '<div class="govbr-linha-assinatura">' +
+                    '<div style="font-size:0.9rem;font-weight:700;">' + nomeEsc + '</div>' +
+                    (cargoEsc ? '<div style="font-size:0.8rem;color:#475569;">' + cargoEsc + '</div>' : '') +
+                  '</div>' +
+                '</div>';
+            });
+
+            htmlGov += '</div>';
+            boxGov.innerHTML = htmlGov;
             el.resumoAssinaturaGovBr.appendChild(boxGov);
           }
         }
@@ -6343,6 +6489,35 @@ Escrivão - Carlos Lima"></textarea>
         el.triagemTexto.focus();
       });
 
+      if (el.assinanteGovBrSelect) {
+        el.assinanteGovBrSelect.addEventListener("change", function () {
+          const val = el.assinanteGovBrSelect.value;
+          if (val === "__auto__") {
+            if (el.assinanteGovBrNome) el.assinanteGovBrNome.value = "";
+            if (el.assinanteGovBrCargo) el.assinanteGovBrCargo.value = "";
+          } else if (val === "__manual__") {
+            if (el.assinanteGovBrNome) {
+              el.assinanteGovBrNome.value = "";
+              el.assinanteGovBrNome.focus();
+            }
+            if (el.assinanteGovBrCargo) el.assinanteGovBrCargo.value = "";
+          } else if (val.startsWith("plantao_")) {
+            const p = efetivoPlantao[Number(val.replace("plantao_", ""))];
+            if (p) {
+              if (el.assinanteGovBrNome) el.assinanteGovBrNome.value = p.nome || "";
+              if (el.assinanteGovBrCargo) el.assinanteGovBrCargo.value = [p.cargo, p.matricula ? ("ID: " + p.matricula) : ""].filter(Boolean).join(" — ");
+            }
+          } else if (val.startsWith("ocorrencia_")) {
+            const p = state.policiaisOcorrencia[Number(val.replace("ocorrencia_", ""))];
+            if (p) {
+              if (el.assinanteGovBrNome) el.assinanteGovBrNome.value = p.nome || "";
+              if (el.assinanteGovBrCargo) el.assinanteGovBrCargo.value = [p.cargo, p.matricula ? ("ID: " + p.matricula) : ""].filter(Boolean).join(" — ");
+            }
+          }
+          salvarEstado();
+        });
+      }
+
       if (el.termoParticipanteSelect) {
         el.termoParticipanteSelect.addEventListener("change", function () {
           const val = el.termoParticipanteSelect.value;
@@ -6531,6 +6706,7 @@ Escrivão - Carlos Lima"></textarea>
         carregarTelefonesRegiao();
         carregarEstado();
         atualizarOpcoesParticipantesDeclaracao();
+        atualizarOpcoesAssinanteGovBr();
         renderizarChecklistApf();
         atualizarVisibilidadeAcionamentos();
         renderizarTriagemAnexos([]);
@@ -6551,7 +6727,7 @@ Escrivão - Carlos Lima"></textarea>
             window.location.reload();
           }, { once: true });
         }
-        navigator.serviceWorker.register("./sw.js?v=40", { updateViaCache: "none" })
+        navigator.serviceWorker.register("./sw.js?v=41", { updateViaCache: "none" })
           .then(function (reg) {
             if (reg && typeof reg.update === "function") {
               reg.update().catch(function () {});
