@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.3",
+  "versao": "1.0.5",
   "html": "index.html",
   "arquivos": [
     "index.html",
@@ -9,5 +9,5 @@
     "icon-192.png",
     "icon-512.png"
   ],
-  "notas": "Listener em tempo real para atualizar efetivo de plantao ao sincronizar com o ESCRIBA HUB."
+  "notas": "Padronizacao visual: brasao oficial da PCRS aplicado automaticamente na impressao."
 }
