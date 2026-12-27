@@ -7728,6 +7728,18 @@ Escrivão - Carlos Lima"></textarea>
         el.documentoFinal.classList.remove("hidden");
       });
 
+      window.addEventListener("escriba-hub-policiais-atualizados", function () {
+        try {
+          const rawP = localStorage.getItem(PLANTAO_KEY);
+          if (rawP) {
+            const arrP = JSON.parse(rawP);
+            if (Array.isArray(arrP)) efetivoPlantao = arrP;
+          }
+        } catch (e) {}
+        if (typeof renderizarEfetivoPlantao === "function") renderizarEfetivoPlantao();
+        if (typeof atualizarOpcoesAssinanteGovBr === "function") atualizarOpcoesAssinanteGovBr();
+      });
+
       // Inicialização exposta para rodar após captura do HTML limpo completo
       window.__AOP_INIT__ = function () {
         carregarTelefonesRegiao();
