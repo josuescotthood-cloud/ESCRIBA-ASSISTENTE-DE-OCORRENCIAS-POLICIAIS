@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.6",
+  "versao": "1.0.7",
   "html": "index.html",
   "arquivos": [
     "index.html",
@@ -9,5 +9,5 @@
     "icon-192.png",
     "icon-512.png"
   ],
-  "notas": "Logo oficial ESCRIBA na abertura do app e Brasao PCRS automatico exclusivo para impressao/PDF."
+  "notas": "Vinculo direto no checklist APF com Arma de Fogo para gerar o Auto de Constatacao de Arma de Fogo no Formatador."
 }

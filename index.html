@@ -2332,6 +2332,48 @@ Escrivão - Carlos Lima"></textarea>
             </div>
             <div id="apfBoxArmas" class="hidden">
               <div id="apfListaArmas" class="checkbox-grid"></div>
+              <div style="margin-top:10px; padding:10px 12px; border:1.5px solid #d97706; border-radius:8px; background:rgba(217,119,6,0.08);">
+                <div style="font-size:12.5px; font-weight:700; color:#b45309; margin-bottom:4px;">
+                  🔫 Auto de Constatação de Funcionamento e Potencialidade de Arma de Fogo (Documento Único — fora do SPJ)
+                </div>
+                <p style="font-size:11.5px; color:var(--cor-texto-suave, #475569); margin:0 0 8px 0;">
+                  Preencha os peritos e respostas abaixo (ou ajuste depois) e clique para abrir o Auto pronto no <strong>Formatador de Documentos</strong> com as assinaturas da Autoridade, Peritos e Escrivão.
+                </p>
+                <datalist id="dl-peritos-assistente"></datalist>
+                <div class="form-grid" style="margin-bottom:8px;">
+                  <div class="form-group">
+                    <label for="armaAstPerito1">Perito Nomeado 1</label>
+                    <input type="text" id="armaAstPerito1" list="dl-peritos-assistente" placeholder="Nome do 1º perito">
+                  </div>
+                  <div class="form-group">
+                    <label for="armaAstPerito2">Perito Nomeado 2</label>
+                    <input type="text" id="armaAstPerito2" list="dl-peritos-assistente" placeholder="Nome do 2º perito">
+                  </div>
+                  <div class="form-group full-width">
+                    <label for="armaAstObjeto">Descrição da Arma / Objeto (Auto de Apreensão)</label>
+                    <input type="text" id="armaAstObjeto" placeholder="Ex: 01 (um) revólver calibre .38, marca Taurus, nº de série...">
+                  </div>
+                  <div class="form-group">
+                    <label for="armaAstQ1">1. Qual a arma apresentada para exame?</label>
+                    <input type="text" id="armaAstQ1" value="Revólver.">
+                  </div>
+                  <div class="form-group">
+                    <label for="armaAstQ2">2. Condições de funcionamento?</label>
+                    <input type="text" id="armaAstQ2" value="O armamento encontra-se em condições de funcionamento.">
+                  </div>
+                  <div class="form-group">
+                    <label for="armaAstQ3">3. Apresenta condições de produzir disparos?</label>
+                    <input type="text" id="armaAstQ3" value="Sim, apresenta condições de produzir disparos.">
+                  </div>
+                  <div class="form-group">
+                    <label for="armaAstQ4">4. Outros dados julgados úteis:</label>
+                    <input type="text" id="armaAstQ4" value="Nada mais digno de registro foi observado pelos peritos além do já consignado.">
+                  </div>
+                </div>
+                <button type="button" id="btnAbrirAutoArmaFormatador" class="btn btn-primary btn-sm" style="background:#b45309; border-color:#b45309;">
+                  🔫 Gerar Auto de Constatação no Formatador
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3874,6 +3916,67 @@ Escrivão - Carlos Lima"></textarea>
       if (el.chkApfAfiancavel) el.chkApfAfiancavel.addEventListener("change", renderizarChecklistApf);
       if (el.chkApfDrogas) el.chkApfDrogas.addEventListener("change", renderizarChecklistApf);
       if (el.chkApfArmas) el.chkApfArmas.addEventListener("change", renderizarChecklistApf);
+      if (el.chkApfArmas) el.chkApfArmas.addEventListener("change", atualizarDatalistPeritosAssistente);
+
+      function atualizarDatalistPeritosAssistente() {
+        var dl = document.getElementById("dl-peritos-assistente");
+        if (!dl) return;
+        var visto = new Set();
+        var nomes = [];
+        (efetivoPlantao || []).forEach(function (p) {
+          var nm = String((p && p.nome) || "").trim();
+          if (nm && !visto.has(nm.toLowerCase())) { visto.add(nm.toLowerCase()); nomes.push(nm); }
+        });
+        (state.policiaisOcorrencia || []).forEach(function (p) {
+          var nm = String((p && p.nome) || "").trim();
+          if (nm && !visto.has(nm.toLowerCase())) { visto.add(nm.toLowerCase()); nomes.push(nm); }
+        });
+        dl.innerHTML = nomes.map(function (n) { return '<option value="' + n.replace(/"/g, "&quot;") + '"></option>'; }).join("");
+      }
+
+      async function abrirAutoConstatacaoNoFormatador() {
+        var host = window.location.hostname || "127.0.0.1";
+        var portaFmt = 8090;
+        var portaHub = Number(localStorage.getItem("escriba_hub_port") || 8080);
+        try {
+          var qsAtual = new URLSearchParams(window.location.search || "");
+          if (qsAtual.get("hub_port")) portaHub = Number(qsAtual.get("hub_port"));
+          var r = await fetch("http://" + host + ":" + portaHub + "/api/hub/apps-portas", { cache: "no-store" });
+          if (r.ok) {
+            var j = await r.json();
+            if (j && j.apps && j.apps.formatador_documentos) {
+              portaFmt = Number(j.apps.formatador_documentos);
+            }
+          }
+        } catch (e) {}
+        var boVal = (el.numeroBoPc && el.numeroBoPc.value.trim()) || (el.numeroBaCop && el.numeroBaCop.value.trim()) || "";
+        var delNome = (el.delegadoResponsavel && el.delegadoResponsavel.value.trim()) || "";
+        var escNome = "";
+        if (efetivoPlantao && efetivoPlantao.length) {
+          var escObj = efetivoPlantao.find(function (p) { return /escriv/i.test(p.cargo || ""); });
+          if (escObj) escNome = escObj.nome || "";
+        }
+        var params = new URLSearchParams({
+          tipo: "auto_constatacao_arma",
+          hub_port: String(portaHub),
+          bo: boVal,
+          delegado: delNome,
+          escrivao: escNome,
+          perito1: (document.getElementById("armaAstPerito1") ? document.getElementById("armaAstPerito1").value.trim() : ""),
+          perito2: (document.getElementById("armaAstPerito2") ? document.getElementById("armaAstPerito2").value.trim() : ""),
+          arma: (document.getElementById("armaAstObjeto") ? document.getElementById("armaAstObjeto").value.trim() : ""),
+          q1: (document.getElementById("armaAstQ1") ? document.getElementById("armaAstQ1").value.trim() : ""),
+          q2: (document.getElementById("armaAstQ2") ? document.getElementById("armaAstQ2").value.trim() : ""),
+          q3: (document.getElementById("armaAstQ3") ? document.getElementById("armaAstQ3").value.trim() : ""),
+          q4: (document.getElementById("armaAstQ4") ? document.getElementById("armaAstQ4").value.trim() : "")
+        });
+        var urlFmt = "http://" + host + ":" + portaFmt + "/?" + params.toString();
+        window.open(urlFmt, "_blank");
+      }
+      if (document.getElementById("btnAbrirAutoArmaFormatador")) {
+        document.getElementById("btnAbrirAutoArmaFormatador").addEventListener("click", abrirAutoConstatacaoNoFormatador);
+      }
+
 
       el.origemTipo.addEventListener("change", function () {
         atualizarVisibilidadeOutros();
